@@ -3,7 +3,7 @@ import { PRESETS, CATEGORIES, UNITS } from './presets.js';
 import { t, getLang, setLang, LANGS, itemName, itemKey } from './i18n.js';
 
 // Bump this together with version.json on every change – installed apps compare the two and update themselves.
-const APP_VERSION = 11;
+const APP_VERSION = 12;
 
 /* ---------- helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -85,13 +85,13 @@ try {
 /* ---------- message bar (with optional emoji and Undo) ---------- */
 let toastT;
 function notify({ text, emoji = '', bold = '', action = null, ms = 2600 }) {
-  let t = $('#toast');
-  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); document.body.append(t); }
-  t.innerHTML = `${emoji ? `<span class="toast-emoji">${esc(emoji)}</span>` : ''}<span class="toast-text">${bold ? `<b>${esc(bold)}</b> ` : ''}${esc(text)}</span>${action ? `<button class="toast-action">${esc(action.label)}</button>` : ''}`;
-  t.classList.toggle('has-action', !!action);
-  if (action) $('.toast-action', t).onclick = () => { t.classList.remove('show'); action.fn(); };
-  t.classList.add('show');
-  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), action ? Math.max(ms, 4500) : ms);
+  let bar = $('#toast');
+  if (!bar) { bar = document.createElement('div'); bar.id = 'toast'; bar.setAttribute('role', 'status'); document.body.append(bar); }
+  bar.innerHTML = `${emoji ? `<span class="toast-emoji">${esc(emoji)}</span>` : ''}<span class="toast-text">${bold ? `<b>${esc(bold)}</b> ` : ''}${esc(text)}</span>${action ? `<button class="toast-action">${esc(action.label)}</button>` : ''}`;
+  bar.classList.toggle('has-action', !!action);
+  if (action) $('.toast-action', bar).onclick = () => { bar.classList.remove('show'); action.fn(); };
+  bar.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => bar.classList.remove('show'), action ? Math.max(ms, 4500) : ms);
 }
 const toast = (msg) => notify({ text: t(msg) });
 // A message bar would cover the bottom of a screen sliding up, so hide it first.
@@ -880,8 +880,8 @@ const acts = {
 document.addEventListener('click', async (e) => {
   const a = e.target.closest('[data-act]');
   if (a) { e.preventDefault(); acts[a.dataset.act]?.(a, e); return; }
-  const t = e.target.closest('[data-tab]');
-  if (t) { if (S.tab !== t.dataset.tab) { S.tab = t.dataset.tab; S.search = ''; S.editing = false; renderMain(); window.scrollTo(0, 0); } return; }
+  const tabBtnEl = e.target.closest('[data-tab]');
+  if (tabBtnEl) { if (S.tab !== tabBtnEl.dataset.tab) { S.tab = tabBtnEl.dataset.tab; S.search = ''; S.editing = false; renderMain(); window.scrollTo(0, 0); } return; }
   const m = e.target.closest('[data-minus]');
   if (m) {
     const it = S.items.find((i) => i.id === m.dataset.minus);
