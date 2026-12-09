@@ -3,7 +3,7 @@ import { PRESETS, CATEGORIES, UNITS } from './presets.js';
 import { t, getLang, setLang, LANGS, itemName, itemKey } from './i18n.js';
 
 // Bump this together with version.json on every change – installed apps compare the two and update themselves.
-const APP_VERSION = 9;
+const APP_VERSION = 10;
 
 /* ---------- helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
