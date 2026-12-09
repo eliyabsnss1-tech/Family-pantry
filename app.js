@@ -3,7 +3,7 @@ import { PRESETS, CATEGORIES, UNITS } from './presets.js';
 import { t, getLang, setLang, LANGS, itemName, itemKey } from './i18n.js';
 
 // Bump this together with version.json on every change – installed apps compare the two and update themselves.
-const APP_VERSION = 10;
+const APP_VERSION = 11;
 
 /* ---------- helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -948,16 +948,22 @@ document.addEventListener('keydown', (e) => {
 });
 
 /* ---------- live data ---------- */
-function watchItems() {
-  if (S.itemsFor === S.houseId) return;
-  S.unsubItems?.(); S.items = []; S.itemsFor = S.houseId;
+function watchItems(retry = false) {
+  if (S.itemsFor === S.houseId && !retry) return;
+  S.unsubItems?.(); S.itemsFor = S.houseId;
+  if (!retry) S.items = [];
   if (!S.houseId) return;
-  S.unsubItems = store.watchItems(S.houseId, (items) => {
+  const hid = S.houseId;
+  S.unsubItems = store.watchItems(hid, (items) => {
     S.items = items;
     if (S.tab === 'house' || !$('#list')) return renderBadge();
     // The To Buy header buttons depend on whether the list is empty, so redraw the whole screen there.
     if (S.tab === 'shop') return renderMain();
     renderList(); renderBadge();
+  }, () => {
+    // The live connection stopped (a brand-new house isn't on the server for a moment). Reconnect,
+    // otherwise changes would only show after reloading the app.
+    setTimeout(() => { if (S.houseId === hid && S.user) watchItems(true); }, 1500);
   });
 }
 function renderBadge() {

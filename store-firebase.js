@@ -112,8 +112,9 @@ export function createFirebaseStore(config) {
       await batch.commit();
     }),
 
-    watchItems(houseId, cb) {
-      return onSnapshot(itemsCol(houseId), (snap) => cb(snap.docs.map((d) => ({ id: d.id, ...d.data() }))), (e) => console.error(e));
+    // onError: the listener stopped (e.g. the house was only just created and the server didn't have it yet).
+    watchItems(houseId, cb, onError) {
+      return onSnapshot(itemsCol(houseId), (snap) => cb(snap.docs.map((d) => ({ id: d.id, ...d.data() }))), (e) => { console.error(e); onError?.(e); });
     },
 
     // Writes are not awaited by the UI: Firestore updates the screen instantly and syncs in the background (works offline too).
