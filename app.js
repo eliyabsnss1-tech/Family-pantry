@@ -3,7 +3,7 @@ import { PRESETS, CATEGORIES, UNITS } from './presets.js';
 import { t, getLang, setLang, LANGS, itemName, itemKey } from './i18n.js';
 
 // Bump this together with version.json on every change – installed apps compare the two and update themselves.
-const APP_VERSION = 20;
+const APP_VERSION = 21;
 
 /* ---------- helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -662,6 +662,7 @@ async function openAdmin() {
           <span class="avatar" style="--h:${hue(h.id)}">🏠</span>
           <span class="row-text">${esc(h.name)}<span class="muted block">${esc(t('Owner: {x}', { x: nameOf(h.ownerId) }))} · ${(h.members || []).length === 1 ? t('1 person') : t('{n} people', { n: (h.members || []).length })} · ${t('{n} items', { n: h.itemCount ?? '?' })}</span></span>
           <span class="row-value">${fmtDate(h.createdAt)}</span>
+          <span class="icon admin-chevron">${ICON.chevron}</span>
         </button><div class="admin-detail" hidden></div></div>`).join('')}</div>` : `<p class="hint">${t('Nothing found.')}</p>`;
       list.querySelectorAll('.admin-entry').forEach((el) => { if (opened.has(el.dataset.hid)) openHouse(el); });
     } else {
