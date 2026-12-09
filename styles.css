@@ -71,6 +71,7 @@ svg { width: 24px; height: 24px; fill: currentColor; display: block; }
 .btn:active { transform: scale(.97); opacity: .85; }
 .btn.filled { background: var(--accent); color: var(--on-accent); }
 .btn.tonal { background: var(--tonal); color: var(--on-tonal); }
+.btn.filled, .btn.tonal { transition: background-color .2s, color .2s; }
 .btn.text { color: var(--accent); font-weight: 500; }
 .btn.wide { width: 100%; }
 .btn svg { width: 20px; height: 20px; }

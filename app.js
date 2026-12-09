@@ -3,7 +3,7 @@ import { PRESETS, CATEGORIES, UNITS } from './presets.js';
 import { t, getLang, setLang, LANGS, itemName, itemKey } from './i18n.js';
 
 // Bump this together with version.json on every change – installed apps compare the two and update themselves.
-const APP_VERSION = 14;
+const APP_VERSION = 15;
 
 /* ---------- helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -429,7 +429,7 @@ function renderWelcome() {
       <h3>${t('Make a new house')}</h3>
       <p class="muted">${t('You’ll get a code to share with your family.')}</p>
       <input class="field" id="newHouse" placeholder="${t('House name')}" value="${esc(t('{name}’s House', { name: S.user.name }))}" autocomplete="off">
-      <button class="btn tonal wide" data-act="create">${t('Create house')}</button>
+      <button class="btn filled wide" data-act="create">${t('Create house')}</button>
     </section>
     <button class="btn text wide" data-act="signout">${t('Sign out')}</button>
   </div>`;
@@ -940,11 +940,16 @@ document.addEventListener('click', async (e) => {
 });
 document.addEventListener('input', (e) => {
   if (e.target.id === 'search') { S.search = e.target.value; renderList(); }
+  if (e.target.id === 'newHouse' || e.target.id === 'newHouse2') {
+    const ready = !!e.target.value.trim(), btn = e.target.nextElementSibling;
+    btn?.classList.toggle('filled', ready); btn?.classList.toggle('tonal', !ready);
+  }
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && sheetOpen) closeSheet();
   if (e.key === 'Enter' && e.target.id === 'joinCode') acts.join();
   if (e.key === 'Enter' && e.target.id === 'newHouse') acts.create();
+  if (e.key === 'Enter' && e.target.id === 'newHouse2') acts.create2();
 });
 
 /* ---------- live data ---------- */
