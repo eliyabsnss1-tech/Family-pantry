@@ -1,0 +1,21 @@
+{
+  "name": "Family Pantry",
+  "short_name": "Pantry",
+  "description": "See what's in the kitchen and share it with your family.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6faf6",
+  "theme_color": "#f6faf6",
+  "categories": ["food", "lifestyle", "productivity"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "To Buy list", "short_name": "To Buy", "url": "./?tab=shop" }
+  ]
+}

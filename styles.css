@@ -1,0 +1,379 @@
+/* =========================================================
+   Family Pantry: one app, two looks.
+   .ios     → iPhone (Apple's grouped lists, SF font, blue tint, frosted bars)
+   .android → Samsung / Android (Material You: rounded cards, green tonal colors, FAB, pill nav)
+   ========================================================= */
+
+/* ---------- iPhone colors ---------- */
+.ios {
+  --bg: #f2f2f7; --surface: #fff; --surface-2: #e5e5ea; --text: #000; --text-2: rgba(60, 60, 67, .6);
+  --sep: rgba(60, 60, 67, .2); --accent: #007aff; --on-accent: #fff; --tonal: rgba(0, 122, 255, .12); --on-tonal: #007aff;
+  --danger: #ff3b30; --warn: #ff9500; --ok: #34c759; --bar: rgba(249, 249, 249, .86);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  --r-group: 10px; --r-btn: 12px; --r-sheet: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  .ios {
+    --bg: #000; --surface: #1c1c1e; --surface-2: #2c2c2e; --text: #fff; --text-2: rgba(235, 235, 245, .6);
+    --sep: rgba(84, 84, 88, .6); --accent: #0a84ff; --tonal: rgba(10, 132, 255, .2); --on-tonal: #4ea6ff;
+    --danger: #ff453a; --warn: #ff9f0a; --ok: #30d158; --bar: rgba(22, 22, 24, .86);
+  }
+}
+
+/* ---------- Samsung / Material You colors ---------- */
+.android {
+  --bg: #f6faf6; --surface: #eaefea; --surface-2: #dfe5df; --text: #171d19; --text-2: #414942;
+  --sep: #c0c9c0; --accent: #1b6c3f; --on-accent: #fff; --tonal: #c9ecd3; --on-tonal: #05210f;
+  --danger: #ba1a1a; --warn: #8a5100; --ok: #1b6c3f; --bar: #e4eae4;
+  --font: "Roboto", "Samsung One", "SamsungOne", "Google Sans", system-ui, sans-serif;
+  --r-group: 24px; --r-btn: 100px; --r-sheet: 28px;
+}
+@media (prefers-color-scheme: dark) {
+  .android {
+    --bg: #101411; --surface: #1c211d; --surface-2: #262b27; --text: #dfe4de; --text-2: #c0c9c0;
+    --sep: #414942; --accent: #8bd7a2; --on-accent: #00391b; --tonal: #2a4e36; --on-tonal: #c9ecd3;
+    --danger: #ffb4ab; --warn: #ffb870; --ok: #8bd7a2; --bar: #1c211d;
+  }
+}
+
+/* ---------- base ---------- */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text); font-family: var(--font);
+  font-size: 17px; line-height: 1.3; min-height: 100dvh; overscroll-behavior-y: none;
+}
+.android body { font-size: 16px; }
+button, input, select { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+button:disabled { opacity: .35; cursor: default; }
+svg { width: 24px; height: 24px; fill: currentColor; display: block; }
+.icon { display: inline-flex; }
+.muted { color: var(--text-2); }
+.block { display: block; font-size: .82em; }
+.center { text-align: center; justify-content: center; }
+.accent { color: var(--accent); }
+.danger { color: var(--danger) !important; }
+.ios .android-only, .android .ios-only { display: none !important; }
+[hidden] { display: none !important; }
+.big-emoji { font-size: 56px; line-height: 1; margin-bottom: 8px; }
+.big-emoji.sm { font-size: 28px; margin: 0; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.center-msg { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; gap: 8px; }
+.spinner { width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--sep); border-top-color: var(--accent); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- buttons ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 20px; border-radius: var(--r-btn); font-weight: 600; transition: transform .1s, opacity .15s, background .15s; }
+.btn:active { transform: scale(.97); opacity: .85; }
+.btn.filled { background: var(--accent); color: var(--on-accent); }
+.btn.tonal { background: var(--tonal); color: var(--on-tonal); }
+.btn.text { color: var(--accent); font-weight: 500; }
+.btn.wide { width: 100%; }
+.btn svg { width: 20px; height: 20px; }
+.android .btn { min-height: 48px; font-weight: 500; letter-spacing: .01em; }
+.link { color: var(--accent); font-weight: 600; }
+.icon-btn { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--accent); }
+.icon-btn-spacer { width: 44px; }
+.icon-btn:active { background: var(--tonal); }
+
+/* ---------- form fields ---------- */
+.field { width: 100%; min-height: 50px; padding: 0 16px; border-radius: var(--r-group); border: 0; background: var(--surface); font-size: 17px; margin-bottom: 12px; outline: none; }
+.android .field { background: transparent; border: 1px solid var(--sep); border-radius: 4px; min-height: 56px; }
+.android .field:focus { border: 2px solid var(--accent); padding: 0 15px; }
+.code-field { text-align: center; font-size: 26px; letter-spacing: .3em; font-weight: 700; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.form-error { color: var(--danger); min-height: 1.3em; margin: 8px 4px; font-size: 15px; }
+
+/* ---------- grouped lists (iOS "inset grouped" / Material cards) ---------- */
+.group { background: var(--surface); border-radius: var(--r-group); overflow: hidden; margin-bottom: 20px; }
+.android .group { background: var(--surface); }
+.section-title { margin: 22px 16px 7px; font-size: 13px; font-weight: 400; color: var(--text-2); text-transform: uppercase; letter-spacing: .02em; }
+.android .section-title { text-transform: none; font-size: 14px; font-weight: 600; color: var(--accent); letter-spacing: .01em; margin: 20px 16px 8px; }
+.list-section:first-child .section-title, .search + #list .list-section:first-child .section-title { margin-top: 6px; }
+
+.row, .row-input { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 16px; width: 100%; text-align: left; position: relative; }
+.android .row, .android .row-input { min-height: 56px; }
+.row + .row, .row-input + .row-input, .item + .item, .row + .row-input { border-top: .5px solid var(--sep); }
+.ios .row + .row, .ios .row-input + .row-input, .ios .item + .item { border-top: 0; }
+.ios .row + .row::before, .ios .row-input + .row-input::before, .ios .item + .item::before { content: ""; position: absolute; top: 0; right: 0; left: 16px; border-top: .5px solid var(--sep); }
+.ios .item + .item::before { left: 60px; }
+.android .row + .row, .android .row-input + .row-input, .android .item + .item { border-top: 2px solid var(--bg); }
+.row.nav:active, button.item-main:active { background: var(--surface-2); }
+.row-text { flex: 1; min-width: 0; }
+.row-value { color: var(--text-2); max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ios .row.nav:not(.danger):not(.accent)::after { content: ""; width: 8px; height: 8px; border: solid var(--text-2); border-width: 2px 2px 0 0; transform: rotate(45deg); opacity: .6; margin-left: 4px; }
+.row.nav.accent { color: var(--accent); }
+.row-btn { padding: 6px 12px; border-radius: var(--r-btn); background: var(--surface-2); font-size: 15px; font-weight: 500; }
+.row-input > span:first-child { flex: 0 0 auto; min-width: 96px; }
+.row-input input, .row-input select { flex: 1; min-width: 0; border: 0; background: none; text-align: right; outline: none; font-size: 17px; padding: 6px 0; color: var(--text); appearance: none; -webkit-appearance: none; }
+.android .row-input input, .android .row-input select { font-size: 16px; }
+.row-input select { color: var(--accent); direction: rtl; text-align: right; }
+.row-input .emoji-input { font-size: 24px; }
+.hint { color: var(--text-2); font-size: 13px; margin: -12px 16px 20px; line-height: 1.4; }
+#list > .hint { margin: 0 16px 10px; }
+.pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; margin-left: 6px; vertical-align: 1px; }
+.pill.out { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); }
+.pill.low { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+.pill.owner { background: var(--tonal); color: var(--on-tonal); }
+.avatar { width: 36px; height: 36px; border-radius: 50%; flex: none; display: grid; place-items: center; font-weight: 600; color: #fff; background: hsl(var(--h) 55% 50%); }
+
+/* ---------- app shell ---------- */
+.shell { min-height: 100dvh; padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+.content { padding: 0 16px 24px; max-width: 720px; margin: 0 auto; }
+.android .content { padding-bottom: 88px; }
+
+.appbar { position: sticky; top: 0; z-index: 10; padding-top: env(safe-area-inset-top); background: var(--bg); }
+.appbar-row { display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 8px 0 16px; max-width: 720px; margin: 0 auto; }
+.house-chip { display: inline-flex; align-items: center; gap: 2px; color: var(--accent); font-size: 17px; max-width: 50%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.house-chip svg { width: 20px; height: 20px; }
+.small-title { flex: 1; margin: 0; font-size: 17px; font-weight: 600; text-align: center; }
+.large-title { margin: 0; padding: 0 16px 8px; font-size: 34px; font-weight: 700; letter-spacing: .01em; max-width: 720px; margin: 0 auto; }
+
+/* iOS: large title under a small bar; Android: one Material top app bar */
+.ios .appbar { background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+.ios .small-title { visibility: hidden; }
+.ios .house-chip { flex: 1; max-width: none; }
+.android .large-title { display: none; }
+.android .appbar-row { height: 64px; padding: 0 12px 0 16px; }
+.android .small-title { order: -1; text-align: left; font-size: 22px; font-weight: 400; }
+.android .house-chip { background: var(--tonal); color: var(--on-tonal); padding: 6px 10px 6px 14px; border-radius: 8px; font-size: 14px; font-weight: 500; }
+.android .add-ios, .android .icon-btn-spacer { display: none; }
+
+/* bottom tab bar */
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: space-around; background: var(--bar); padding-bottom: env(safe-area-inset-bottom); }
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 0 4px; color: var(--text-2); max-width: 168px; }
+.tab-icon { position: relative; display: flex; align-items: center; justify-content: center; }
+.tab-label { font-size: 10px; font-weight: 500; }
+.badge { position: absolute; top: -4px; right: -10px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--danger); color: #fff; font-size: 11px; font-weight: 600; display: grid; place-items: center; }
+.ios .tabbar { border-top: .5px solid var(--sep); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+.ios .tab.active { color: var(--accent); }
+.ios .tab svg { width: 27px; height: 27px; }
+.android .tabbar { height: calc(80px + env(safe-area-inset-bottom)); align-items: flex-start; padding-top: 12px; }
+.android .tab { padding: 0; gap: 4px; color: var(--text-2); }
+.android .tab-icon { width: 64px; height: 32px; border-radius: 16px; transition: background .2s; }
+.android .tab.active .tab-icon { background: var(--tonal); color: var(--on-tonal); }
+.android .tab.active { color: var(--text); }
+.android .tab-label { font-size: 12px; font-weight: 600; }
+.android .badge { background: var(--danger); color: var(--bg); top: 0; right: 10px; }
+
+/* floating "Add" button (Android only) */
+.fab { display: none; }
+.android .fab { position: fixed; right: 16px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 15; display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 20px 0 16px; border-radius: 16px; background: var(--tonal); color: var(--on-tonal); font-weight: 500; box-shadow: 0 3px 8px rgba(0, 0, 0, .18), 0 1px 3px rgba(0, 0, 0, .12); transition: transform .12s; }
+.android .fab:active { transform: scale(.95); }
+
+/* search */
+.search { position: relative; margin: 4px 0 8px; }
+.search .icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-2); pointer-events: none; }
+.search svg { width: 20px; height: 20px; }
+.search input { width: 100%; height: 38px; border: 0; border-radius: 10px; background: color-mix(in srgb, var(--text-2) 18%, transparent); padding: 0 12px 0 36px; font-size: 17px; outline: none; -webkit-appearance: none; appearance: none; }
+.android .search input { height: 56px; border-radius: 28px; background: var(--surface-2); padding-left: 52px; font-size: 16px; }
+.android .search .icon { left: 18px; }
+.android .search svg { width: 24px; height: 24px; }
+.search input::-webkit-search-cancel-button { -webkit-appearance: none; }
+
+/* ---------- pantry items ---------- */
+.item { display: flex; align-items: center; position: relative; transition: opacity .2s; }
+.item-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 10px 4px 10px 12px; text-align: left; min-height: 60px; }
+.emoji { width: 36px; height: 36px; flex: none; display: grid; place-items: center; font-size: 26px; line-height: 1; }
+.android .item-main .emoji { width: 40px; height: 40px; border-radius: 50%; background: var(--bg); font-size: 22px; }
+.item-text { min-width: 0; display: flex; flex-direction: column; }
+.item-name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ios .item-name { font-weight: 400; }
+.item-sub { font-size: 14px; color: var(--text-2); }
+.item.is-out .item-name, .item.is-out .emoji { opacity: .55; }
+
+.stepper { display: flex; align-items: center; flex: none; padding-right: 10px; }
+.step { width: 40px; height: 40px; display: grid; place-items: center; color: var(--accent); border-radius: 50%; transition: transform .08s, background .15s; touch-action: manipulation; }
+.step:active:not(:disabled) { transform: scale(.88); background: var(--tonal); }
+.step svg { width: 22px; height: 22px; }
+.qty { min-width: 34px; text-align: center; font-weight: 600; font-size: 18px; font-variant-numeric: tabular-nums; }
+/* iOS: a single rounded pill stepper like UIStepper */
+.ios .stepper .step { background: var(--surface-2); width: 38px; height: 32px; border-radius: 8px; color: var(--text); }
+.ios .stepper .step:first-child { border-radius: 8px 0 0 8px; }
+.ios .stepper .step:last-child { border-radius: 0 8px 8px 0; }
+.ios .stepper .qty { background: var(--surface-2); height: 32px; line-height: 32px; min-width: 38px; padding: 0 2px; border-left: .5px solid var(--sep); border-right: .5px solid var(--sep); }
+.ios .stepper .step svg { width: 18px; height: 18px; }
+/* Android: tonal round buttons */
+.android .stepper .step { background: var(--tonal); color: var(--on-tonal); width: 40px; height: 40px; }
+.android .stepper { gap: 2px; }
+.stepper.big input { width: 64px; text-align: center; font-weight: 600; flex: none; }
+.row-input .stepper { padding: 0; margin-left: auto; }
+
+/* empty states */
+.empty { text-align: center; padding: 48px 20px; color: var(--text-2); }
+.empty h3 { color: var(--text); margin: 4px 0; font-size: 20px; }
+.empty p { margin: 0 0 18px; }
+.empty.small { padding: 24px 0; }
+.share-btn { margin-top: 4px; }
+
+/* invite card */
+.invite { padding: 20px 16px; text-align: center; }
+.invite-code { font-size: 34px; font-weight: 700; letter-spacing: .06em; font-variant-numeric: tabular-nums; color: var(--accent); user-select: all; -webkit-user-select: all; }
+.invite p { margin: 8px 0 16px; font-size: 14px; }
+.invite-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.invite-actions .btn { min-height: 46px; padding: 0 10px; font-size: 15px; }
+
+/* ---------- auth & welcome ---------- */
+.auth, .welcome { max-width: 440px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 24px) 16px calc(env(safe-area-inset-bottom) + 24px); min-height: 100dvh; display: flex; flex-direction: column; }
+.auth-hero { text-align: center; padding: 24px 0 20px; }
+.auth-hero h1 { margin: 8px 0 4px; font-size: 30px; }
+.android .auth-hero h1 { font-weight: 400; font-size: 32px; }
+.auth-hero p { margin: 0; color: var(--text-2); }
+.auth-logo { width: 88px; height: 88px; border-radius: 22px; box-shadow: 0 6px 20px rgba(0, 0, 0, .12); }
+.android .auth-logo { border-radius: 50%; }
+.auth-form .group { margin-bottom: 4px; }
+.auth-form .row-input input { text-align: left; }
+.auth-form .row-input > span:first-child { min-width: 84px; }
+.auth-form .btn + .btn { margin-top: 6px; }
+.auth-hint { margin: 10px 4px 0 !important; }
+.auth-switch { text-align: center; margin-top: 16px; color: var(--text-2); }
+.card-block { background: var(--surface); border-radius: var(--r-group); padding: 18px 16px 16px; }
+.card-block h3 { margin: 0 0 4px; font-size: 19px; }
+.android .card-block h3 { font-weight: 500; }
+.card-block .muted { margin: 0 0 14px; font-size: 14px; }
+.card-block .field { background: var(--bg); }
+.android .card-block .field { background: transparent; }
+.or { display: flex; align-items: center; gap: 12px; color: var(--text-2); margin: 16px 8px; font-size: 14px; }
+.or::before, .or::after { content: ""; flex: 1; border-top: 1px solid var(--sep); }
+.welcome > .btn.text { margin-top: 16px; }
+
+.demo-banner { background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--text); font-size: 13px; padding: 10px 14px; border-radius: 12px; margin: 4px 0 12px; line-height: 1.4; }
+.install-hint { margin-top: auto; display: flex; align-items: center; gap: 12px; background: var(--surface); border-radius: var(--r-group); padding: 12px 6px 12px 14px; font-size: 14px; }
+.install-hint p { flex: 1; margin: 0; }
+.auth .install-hint { margin-top: 32px; }
+
+/* ---------- sheets ---------- */
+.sheet-wrap { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0); transition: background .28s; display: flex; align-items: flex-end; justify-content: center; }
+.sheet-wrap.open { background: rgba(0, 0, 0, .4); }
+.sheet { width: 100%; max-width: 640px; max-height: calc(100dvh - env(safe-area-inset-top) - 24px); display: flex; flex-direction: column; background: var(--bg); border-radius: var(--r-sheet) var(--r-sheet) 0 0; transform: translateY(100%); transition: transform .3s cubic-bezier(.2, .8, .2, 1); overflow: hidden; }
+.android .sheet { background: var(--bg); transition-timing-function: cubic-bezier(.05, .7, .1, 1); }
+.sheet-wrap.open .sheet { transform: none; }
+.grabber { width: 36px; height: 5px; border-radius: 3px; background: var(--sep); margin: 6px auto 0; flex: none; }
+.android .grabber { width: 32px; height: 4px; margin-top: 16px; background: var(--text-2); opacity: .4; }
+.sheet-head { display: flex; align-items: center; gap: 8px; padding: 6px 12px 8px; flex: none; touch-action: none; }
+.sheet-head h2 { flex: 1; margin: 0; text-align: center; font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.android .sheet-head h2 { text-align: left; font-size: 22px; font-weight: 400; }
+.sheet-cancel, .sheet-save { color: var(--accent); min-width: 64px; min-height: 44px; text-align: left; }
+.sheet-save { font-weight: 600; text-align: right; }
+.sheet-spacer { min-width: 64px; }
+.android .sheet-cancel { min-width: 44px; display: grid; place-items: center; border-radius: 50%; color: var(--text); }
+.android .sheet-save { background: var(--accent); color: var(--on-accent); border-radius: 20px; padding: 0 20px; min-height: 40px; min-width: 0; font-weight: 500; text-align: center; }
+.android .sheet-spacer { min-width: 0; }
+.sheet-body { overflow-y: auto; padding: 8px 16px calc(24px + env(safe-area-inset-bottom)); overscroll-behavior: contain; }
+
+/* segmented control (iOS) / segmented buttons (Material) */
+.segmented { display: flex; margin: 4px 0 12px; }
+.seg { flex: 1; padding: 7px 8px; font-size: 14px; font-weight: 500; }
+.ios .segmented { background: color-mix(in srgb, var(--text-2) 18%, transparent); border-radius: 9px; padding: 2px; }
+.ios .seg { border-radius: 7px; font-size: 13px; font-weight: 600; }
+.ios .seg.active { background: var(--surface); box-shadow: 0 3px 8px rgba(0, 0, 0, .12), 0 1px 1px rgba(0, 0, 0, .04); }
+@media (prefers-color-scheme: dark) { .ios .seg.active { background: #636366; } }
+.android .segmented { border: 1px solid var(--text-2); border-radius: 20px; overflow: hidden; }
+.android .seg { min-height: 40px; }
+.android .seg + .seg { border-left: 1px solid var(--text-2); }
+.android .seg.active { background: var(--tonal); color: var(--on-tonal); }
+
+/* common-items grid */
+.preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.preset { background: var(--surface); border-radius: 14px; padding: 12px 6px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 92px; transition: transform .08s; position: relative; }
+.android .preset { border-radius: 16px; }
+.preset:active { transform: scale(.94); }
+.preset .emoji { font-size: 30px; width: auto; height: 34px; }
+.preset-name { font-size: 13px; text-align: center; line-height: 1.2; }
+.preset-have { font-size: 11px; color: var(--accent); font-weight: 600; }
+.preset.have { box-shadow: inset 0 0 0 2px var(--accent); }
+.sheet .section-title { margin-left: 4px; }
+.sheet .search { margin-bottom: 0; }
+
+/* ---------- picker rows inside forms (Category / Unit) ---------- */
+.row-input.pick { cursor: pointer; }
+.row-input.pick:active { background: var(--surface-2); }
+.pick-value { margin-left: auto; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ios .row-input.pick::after { content: ""; flex: none; width: 8px; height: 8px; border: solid var(--text-2); border-width: 2px 2px 0 0; transform: rotate(45deg); opacity: .6; margin-left: 2px; }
+.pick-arrow { color: var(--text-2); margin-left: -6px; }
+
+/* ---------- picker sheet (search + list + "new") ---------- */
+.picker-wrap { z-index: 55; }
+.ios .picker-wrap.open { background: rgba(0, 0, 0, .25); }
+.sheet.picker { height: calc(100dvh - env(safe-area-inset-top) - 48px); }
+.picker-top { padding: 0 16px 8px; flex: none; }
+.picker-top .search { margin: 0; }
+.pick-row { display: flex; align-items: center; position: relative; }
+.pick-row + .pick-row { border-top: 2px solid var(--bg); }
+.ios .pick-row + .pick-row { border-top: 0; }
+.ios .pick-row + .pick-row::before { content: ""; position: absolute; top: 0; right: 0; left: 56px; border-top: .5px solid var(--sep); }
+.pick-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 16px 6px 12px; text-align: left; }
+.pick-main:active, .pick-new:active { background: var(--surface-2); }
+.pick-main .emoji { width: 32px; height: 32px; font-size: 24px; }
+.android .pick-main .emoji { border-radius: 50%; background: var(--bg); font-size: 18px; }
+.android .pick-row.selected { background: var(--tonal); color: var(--on-tonal); }
+.android .pick-row.selected .accent { color: var(--on-tonal); }
+.pick-del { width: 44px; height: 44px; margin-right: 4px; display: grid; place-items: center; color: var(--text-2); border-radius: 50%; }
+.pick-del svg { width: 20px; height: 20px; }
+.pick-del:active { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.pick-new { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px 16px 6px 12px; color: var(--accent); font-weight: 500; text-align: left; }
+.pick-plus { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--tonal); color: var(--on-tonal); flex: none; }
+.pick-plus svg { width: 20px; height: 20px; }
+.new-form { padding: 14px; }
+.new-form-row { display: flex; gap: 8px; }
+.new-form-row input { min-height: 48px; border: 0; border-radius: 10px; background: var(--bg); padding: 0 12px; outline: none; font-size: 17px; }
+.android .new-form-row input { border-radius: 12px; }
+.new-emoji { width: 56px; text-align: center; font-size: 24px !important; padding: 0 !important; flex: none; }
+.new-name { flex: 1; min-width: 0; }
+.emoji-choices { display: flex; flex-wrap: wrap; gap: 4px; margin: 12px 0 4px; }
+.emoji-choice { width: 40px; height: 40px; border-radius: 10px; font-size: 22px; display: grid; place-items: center; }
+.emoji-choice.on { background: var(--tonal); box-shadow: inset 0 0 0 2px var(--accent); }
+.new-form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.new-form-actions .btn { min-height: 42px; }
+
+/* ---------- Edit button + edit mode ---------- */
+.edit-btn { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 8px; color: var(--accent); font-size: 17px; white-space: nowrap; }
+.ios .edit-btn.on { font-weight: 600; }
+.android .edit-btn { height: 40px; padding: 0 16px 0 12px; border-radius: 20px; border: 1px solid var(--sep); color: var(--accent); font-size: 14px; font-weight: 500; }
+.android .edit-btn svg { width: 18px; height: 18px; }
+.android .edit-btn.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.android .house-chip + .edit-btn, .android .small-title + .edit-btn { margin-left: 4px; }
+.item.editing .item-main { padding-right: 16px; min-height: 60px; }
+.edit-mark { margin-left: auto; color: var(--accent); flex: none; }
+.edit-mark svg { width: 20px; height: 20px; }
+.edit-hint { display: flex; align-items: center; gap: 10px; margin: 2px 0 6px; padding: 10px 14px; border-radius: 12px; background: var(--tonal); color: var(--on-tonal); font-size: 14px; font-weight: 500; }
+.edit-hint svg { width: 18px; height: 18px; }
+
+/* "3 things are out" link at the top of the pantry */
+.out-note { display: block; width: 100%; text-align: left; margin: 2px 0 6px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--danger) 10%, transparent); color: var(--danger); font-size: 14px; font-weight: 500; }
+
+/* ---------- dialogs ---------- */
+.dialog-wrap { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px; background: rgba(0, 0, 0, 0); transition: background .2s; }
+.dialog-wrap.open { background: rgba(0, 0, 0, .4); }
+.dialog { width: 100%; opacity: 0; transform: scale(1.1); transition: opacity .2s, transform .2s; }
+.dialog-wrap.open .dialog { opacity: 1; transform: none; }
+.dialog h3 { margin: 0 0 4px; }
+.dialog p { margin: 0; }
+.dialog .field { margin: 14px 0 0; }
+/* iOS alert */
+.ios .dialog { max-width: 270px; border-radius: 14px; background: color-mix(in srgb, var(--surface) 92%, transparent); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); text-align: center; overflow: hidden; }
+.ios .dialog-body { padding: 19px 16px 16px; }
+.ios .dialog h3 { font-size: 17px; font-weight: 600; }
+.ios .dialog p { font-size: 13px; }
+.ios .dialog .field { min-height: 30px; border-radius: 7px; font-size: 14px; padding: 0 8px; background: var(--bg); border: .5px solid var(--sep); }
+.ios .dialog-actions { display: flex; border-top: .5px solid var(--sep); }
+.ios .dialog-actions button { flex: 1; height: 44px; color: var(--accent); font-size: 17px; }
+.ios .dialog-actions button + button { border-left: .5px solid var(--sep); }
+.ios .dialog-actions .primary, .ios .dialog-actions .danger { font-weight: 600; }
+/* Material dialog */
+.android .dialog { max-width: 340px; border-radius: 28px; background: var(--surface); padding: 24px 24px 18px; }
+.android .dialog h3 { font-size: 24px; font-weight: 400; margin-bottom: 12px; }
+.android .dialog p { color: var(--text-2); font-size: 14px; line-height: 1.45; }
+.android .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 22px; }
+.android .dialog-actions button { padding: 10px 12px; color: var(--accent); font-weight: 500; font-size: 14px; border-radius: 20px; }
+
+/* ---------- toast / snackbar ---------- */
+#toast { position: fixed; left: 50%; z-index: 70; max-width: calc(100% - 32px); padding: 12px 18px; font-size: 15px; pointer-events: none; opacity: 0; transition: opacity .2s, transform .2s; }
+.ios #toast { top: calc(env(safe-area-inset-top) + 10px); transform: translate(-50%, -20px); border-radius: 22px; background: var(--surface); color: var(--text); font-weight: 500; box-shadow: 0 8px 24px rgba(0, 0, 0, .16); }
+.android #toast { bottom: calc(96px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); border-radius: 4px; background: #2e322f; color: #eff1ec; font-size: 14px; min-width: 280px; box-shadow: 0 3px 8px rgba(0, 0, 0, .25); }
+@media (prefers-color-scheme: dark) { .android #toast { background: #dfe4de; color: #2e322f; } }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation-duration: .01ms !important; } }
+@media (min-width: 720px) { .android .fab { right: calc(50% - 344px); } }

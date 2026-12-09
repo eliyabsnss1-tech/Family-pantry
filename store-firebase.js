@@ -1,0 +1,134 @@
+import { randomCode, cleanCode, usernameToEmail, emailToUsername } from './store.js';
+
+const V = '10.14.1';
+const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+const {
+  getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  signOut, updateProfile,
+} = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+const {
+  initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+  collection, doc, onSnapshot, query, where, getDoc, getDocs, addDoc, updateDoc,
+  writeBatch, increment, serverTimestamp, arrayUnion, arrayRemove, deleteField,
+} = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+
+const ERRORS = {
+  'auth/invalid-email': 'That username can’t be used. Try English letters and numbers.',
+  'auth/missing-password': 'Please enter a password.',
+  'auth/weak-password': 'Password needs at least 6 characters.',
+  'auth/email-already-in-use': 'That username is taken. Pick another one, or sign in if it’s yours.',
+  'auth/invalid-credential': 'Wrong username or password.',
+  'auth/wrong-password': 'Wrong username or password.',
+  'auth/user-not-found': 'No account with that username.',
+  'auth/too-many-requests': 'Too many tries. Wait a minute and try again.',
+  'auth/network-request-failed': 'No internet connection.',
+  'permission-denied': 'You don’t have permission to do that.',
+};
+function friendly(e) {
+  return new Error(ERRORS[e?.code] || e?.message || 'Something went wrong.');
+}
+const wrap = (fn) => async (...a) => { try { return await fn(...a); } catch (e) { throw friendly(e); } };
+
+export function createFirebaseStore(config) {
+  const app = initializeApp(config);
+  const auth = getAuth(app);
+  const db = initializeFirestore(app, {
+    localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+  });
+
+  const me = () => auth.currentUser;
+  const myName = () => me()?.displayName || emailToUsername(me()?.email) || 'Me';
+  const toUser = (u) => u && { uid: u.uid, name: u.displayName || emailToUsername(u.email), username: emailToUsername(u.email) };
+  const itemsCol = (houseId) => collection(db, 'houses', houseId, 'items');
+
+  return {
+    demo: false,
+
+    onAuth(cb) { return onAuthStateChanged(auth, (u) => cb(toUser(u))); },
+
+    signUp: wrap(async (name, username, password) => {
+      const cred = await createUserWithEmailAndPassword(auth, usernameToEmail(username), password);
+      await updateProfile(cred.user, { displayName: name.trim() });
+      return toUser(auth.currentUser);
+    }),
+    signIn: wrap(async (username, password) => toUser((await signInWithEmailAndPassword(auth, usernameToEmail(username), password)).user)),
+    signOut: () => signOut(auth),
+    updateName: wrap(async (name) => { await updateProfile(me(), { displayName: name.trim() }); return toUser(me()); }),
+
+    watchHouses(cb) {
+      const q = query(collection(db, 'houses'), where('members', 'array-contains', me().uid));
+      return onSnapshot(q, (snap) => cb(snap.docs.map((d) => ({ id: d.id, ...d.data() }))), (e) => console.error(e));
+    },
+
+    createHouse: wrap(async (name) => {
+      const uid = me().uid;
+      const houseRef = doc(collection(db, 'houses'));
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const code = randomCode();
+        const batch = writeBatch(db);
+        batch.set(houseRef, {
+          name: name.trim(), ownerId: uid, members: [uid], memberNames: { [uid]: myName() },
+          inviteCode: code, createdAt: serverTimestamp(),
+        });
+        batch.set(doc(db, 'invites', code), { houseId: houseRef.id });
+        try { await batch.commit(); return houseRef.id; } catch (e) { if (attempt === 4) throw e; }
+      }
+    }),
+
+    joinHouse: wrap(async (rawCode) => {
+      const code = cleanCode(rawCode);
+      const inv = await getDoc(doc(db, 'invites', code)).catch(() => null);
+      if (!inv || !inv.exists()) throw new Error('No house found with that code. Check it and try again.');
+      const houseId = inv.data().houseId;
+      const uid = me().uid;
+      await updateDoc(doc(db, 'houses', houseId), {
+        members: arrayUnion(uid), [`memberNames.${uid}`]: myName(), lastJoinCode: code,
+      });
+      return houseId;
+    }),
+
+    setMyName: wrap((houseId, name) => updateDoc(doc(db, 'houses', houseId), { [`memberNames.${me().uid}`]: name.trim() })),
+
+    addCategory: wrap((houseId, cat) => updateDoc(doc(db, 'houses', houseId), { categories: arrayUnion(cat) })),
+    removeCategory: wrap((houseId, cat) => updateDoc(doc(db, 'houses', houseId), { categories: arrayRemove(cat) })),
+
+    renameHouse: wrap((houseId, name) => updateDoc(doc(db, 'houses', houseId), { name: name.trim() })),
+
+    removeMember: wrap((houseId, uid) => updateDoc(doc(db, 'houses', houseId), {
+      members: arrayRemove(uid), [`memberNames.${uid}`]: deleteField(),
+    })),
+
+    leaveHouse: wrap((houseId) => {
+      const uid = me().uid;
+      return updateDoc(doc(db, 'houses', houseId), { members: arrayRemove(uid), [`memberNames.${uid}`]: deleteField() });
+    }),
+
+    deleteHouse: wrap(async (house) => {
+      const items = await getDocs(itemsCol(house.id));
+      const batch = writeBatch(db);
+      items.forEach((d) => batch.delete(d.ref));
+      batch.delete(doc(db, 'invites', house.inviteCode));
+      batch.delete(doc(db, 'houses', house.id));
+      await batch.commit();
+    }),
+
+    watchItems(houseId, cb) {
+      return onSnapshot(itemsCol(houseId), (snap) => cb(snap.docs.map((d) => ({ id: d.id, ...d.data() }))), (e) => console.error(e));
+    },
+
+    // Writes are not awaited by the UI: Firestore updates the screen instantly and syncs in the background (works offline too).
+    addItem: wrap((houseId, item) => addDoc(itemsCol(houseId), { ...item, updatedBy: myName(), updatedAt: serverTimestamp() })),
+    updateItem: wrap((houseId, id, patch) => updateDoc(doc(db, 'houses', houseId, 'items', id), { ...patch, updatedBy: myName(), updatedAt: serverTimestamp() })),
+    adjust: wrap((houseId, item, delta) => {
+      const ref = doc(db, 'houses', houseId, 'items', item.id);
+      // increment() means two people tapping at once both count; clamp at 0 when going below.
+      const amount = (item.amount || 0) + delta <= 0 ? 0 : increment(delta);
+      return updateDoc(ref, { amount, updatedBy: myName(), updatedAt: serverTimestamp() });
+    }),
+    deleteItem: wrap(async (houseId, id) => {
+      const batch = writeBatch(db);
+      batch.delete(doc(db, 'houses', houseId, 'items', id));
+      await batch.commit();
+    }),
+  };
+}

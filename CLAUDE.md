@@ -1,0 +1,25 @@
+# Family Pantry
+
+Installable PWA (no build step, plain ES modules) for tracking kitchen items per "house". Meant for GitHub Pages at https://eliyabsnss1-tech.github.io/family-pantry/ (same setup as the owner's My-Watchlist). Users install it to the home screen on iPhones and Samsungs. `SETUP.md` is the owner's step-by-step guide.
+
+## Shipping a change (every change)
+
+1. Make the change.
+2. Bump `const APP_VERSION = N;` in `app.js` by 1.
+3. Set `version.json` to the same number, with a short user-facing `note` (shown as "Updated: <note>").
+4. A new file the app needs offline goes into `SHELL` in `sw.js`; bump `V` there too.
+5. Commit and push to `main`.
+
+## Layout
+
+- `app.js`: all UI (screens, sheets, dialogs, actions, auto-update). The tabs are Pantry, To Buy and House.
+- `store.js` picks `store-firebase.js` (when `firebase-config.js` has an apiKey) or `store-demo.js` (localStorage). Both have the same API. Change both when adding store functions.
+- `firestore.rules`: the security model. A house has `ownerId`, `members[]`, `memberNames{}` and `inviteCode`. `invites/{code}` → `{houseId}`. Items are in `houses/{id}/items`. Joining writes `lastJoinCode`, which must equal the house's `inviteCode`.
+- Accounts are username + password, with no real email. `usernameToEmail()` in `store.js` maps a username to `<username>@users.family-pantry.app` for Firebase Email/Password auth. No mail is ever sent, so there is no password reset. Never change that domain: it would lock everyone out.
+- Pantry tab hides items at 0 (they show on To Buy). The Add sheet hides presets you already have in stock. Items only open for changes in Edit mode (`S.editing`).
+- Category and Unit use `openPicker()`, a searchable list. Custom categories are stored in `houses/{id}.categories`.
+- Platform look: `<html>` gets `.ios` (iPhone/iPad) or `.android` (everything else, Material You). All platform differences are in `styles.css` under those classes. Use `?platform=ios|android` to preview either look.
+- `presets.js`: categories, units and the common-items list.
+- Icons come from `icon.svg` and are rendered to PNGs with headless Edge.
+
+localStorage keys: `pantry.house`, `pantry.pendingJoin`, `pantry.hintClosed`, `pantry-demo-db`, `pantry-demo-session`.
