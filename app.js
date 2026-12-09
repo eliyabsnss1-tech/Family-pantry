@@ -2,7 +2,7 @@ import { createStore, cleanCode } from './store.js';
 import { PRESETS, CATEGORIES, UNITS } from './presets.js';
 
 // Bump this together with version.json on every change – installed apps compare the two and update themselves.
-const APP_VERSION = 7;
+const APP_VERSION = 8;
 
 /* ---------- helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);

@@ -1,26 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="house" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#4c8df6"/>
       <stop offset="1" stop-color="#0b57d0"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" fill="url(#bg)"/>
-  <!-- roof -->
-  <path d="M256 92 98 214h44v34h228v-34h44Z" fill="#fff" opacity=".96"/>
-  <!-- shelf body -->
-  <rect x="142" y="248" width="228" height="180" rx="14" fill="#fff" opacity=".96"/>
-  <rect x="160" y="330" width="192" height="10" rx="5" fill="#0b57d0" opacity=".35"/>
+  <!-- house shape, no background square -->
+  <path d="M256 34a20 20 0 0 1 13 5l196 166a20 20 0 0 1-13 35h-28v214a26 26 0 0 1-26 26H114a26 26 0 0 1-26-26V240H60a20 20 0 0 1-13-35L243 39a20 20 0 0 1 13-5Z" fill="url(#house)"/>
+  <!-- shelf inside -->
+  <rect x="124" y="242" width="264" height="214" rx="16" fill="#fff"/>
+  <rect x="140" y="344" width="232" height="10" rx="5" fill="#0b57d0" opacity=".3"/>
   <!-- jars -->
-  <rect x="172" y="270" width="44" height="58" rx="10" fill="#f4b740"/>
-  <rect x="168" y="262" width="52" height="14" rx="5" fill="#c9862a"/>
-  <rect x="234" y="282" width="44" height="46" rx="10" fill="#e8584a"/>
-  <rect x="230" y="274" width="52" height="14" rx="5" fill="#b8392d"/>
-  <rect x="296" y="266" width="44" height="62" rx="10" fill="#7cc4e8"/>
-  <rect x="292" y="258" width="52" height="14" rx="5" fill="#4b93bb"/>
+  <rect x="150" y="272" width="54" height="66" rx="12" fill="#f4b740"/>
+  <rect x="145" y="262" width="64" height="16" rx="6" fill="#c9862a"/>
+  <rect x="229" y="286" width="54" height="52" rx="12" fill="#e8584a"/>
+  <rect x="224" y="276" width="64" height="16" rx="6" fill="#b8392d"/>
+  <rect x="308" y="266" width="54" height="72" rx="12" fill="#7cc4e8"/>
+  <rect x="303" y="256" width="64" height="16" rx="6" fill="#4b93bb"/>
   <!-- bottom shelf: carton + bag -->
-  <path d="M176 360h50v52h-50z" fill="#ffffff" stroke="#0b57d0" stroke-width="6" stroke-opacity=".45"/>
-  <path d="M176 360l12-16h26l12 16z" fill="#7cc4e8"/>
-  <path d="M250 412c-6-30 4-48 14-54h44c10 6 20 24 14 54z" fill="#e9d8b4"/>
-  <rect x="270" y="350" width="32" height="12" rx="4" fill="#c9b285"/>
+  <path d="M156 380h58v60h-58z" fill="#fff" stroke="#0b57d0" stroke-width="7" stroke-opacity=".45"/>
+  <path d="M156 380l14-18h30l14 18z" fill="#7cc4e8"/>
+  <path d="M246 440c-7-34 5-56 16-62h52c12 6 24 28 16 62z" fill="#e9d8b4"/>
+  <rect x="269" y="368" width="38" height="14" rx="5" fill="#c9b285"/>
 </svg>

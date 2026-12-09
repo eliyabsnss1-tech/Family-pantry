@@ -219,8 +219,7 @@ svg { width: 24px; height: 24px; fill: currentColor; display: block; }
 .auth-hero h1 { margin: 8px 0 4px; font-size: 30px; }
 .android .auth-hero h1 { font-weight: 400; font-size: 32px; }
 .auth-hero p { margin: 0; color: var(--text-2); }
-.auth-logo { width: 88px; height: 88px; border-radius: 22px; box-shadow: 0 6px 20px rgba(0, 0, 0, .12); }
-.android .auth-logo { border-radius: 50%; }
+.auth-logo { width: 96px; height: 96px; }
 .auth-form .group { margin-bottom: 4px; }
 .auth-form .row-input input { text-align: left; }
 .auth-form .row-input > span:first-child { min-width: 84px; }
