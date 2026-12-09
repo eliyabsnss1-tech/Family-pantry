@@ -1,12 +1,18 @@
-const V = 'pantry-v3';
+const V = 'pantry-v4';
 const SHELL = [
   './', './index.html', './styles.css', './app.js', './store.js', './store-demo.js', './store-firebase.js',
   './firebase-config.js', './presets.js', './i18n.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
 ];
 const FIREBASE = 'pantry-firebase-v1';
 
+// GitHub's servers keep copies of files for up to 10 minutes. A unique ?fresh= on each request skips those
+// copies, so a reload right after an update gets the new files (and the app doesn't reload in a loop).
+const fresh = (u) => { const x = new URL(u, self.location.href); x.searchParams.set('fresh', Date.now()); return x.href; };
+
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(V)
+    .then((c) => Promise.all(SHELL.map((u) => fetch(fresh(u), { cache: 'no-store' }).then((res) => { if (res.ok) return c.put(u, res); }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -33,7 +39,7 @@ self.addEventListener('fetch', (e) => {
 
   // App files: network first (so updates show up right away), cache when offline.
   e.respondWith(
-    fetch(req, { cache: 'no-cache' }).then((res) => {
+    fetch(req.mode === 'navigate' ? fresh('./index.html') : fresh(req.url), { cache: 'no-store' }).then((res) => {
       if (res.ok) { const copy = res.clone(); caches.open(V).then((c) => c.put(req.mode === 'navigate' ? './index.html' : req, copy)); }
       return res;
     }).catch(async () => (await caches.match(req, { ignoreSearch: true })) || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error())),

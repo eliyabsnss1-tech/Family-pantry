@@ -150,6 +150,7 @@ const HE = {
   'Tap the <b>Share</b> button in Safari, then <b>Add to Home Screen</b>.': 'הקישו על כפתור <b>השיתוף</b> בספארי, ואז <b>הוספה למסך הבית</b>.',
   'Tap the <b>⋮ menu</b> in Chrome, then <b>Install app</b>.': 'הקישו על <b>תפריט ⋮</b> בכרום, ואז <b>התקנת האפליקציה</b>.',
   'You’re offline, try again when connected': 'אין אינטרנט, נסו שוב כשתהיו מחוברים', 'Couldn’t check for updates right now': 'לא הצלחנו לבדוק עדכונים כרגע',
+  'The update is still on its way. Try again in a few minutes.': 'העדכון עוד בדרך. נסו שוב בעוד כמה דקות.',
   'You have the latest version': 'יש לכם את הגרסה האחרונה', 'Updated: {x}': 'עודכן: {x}', 'App updated to version {n}': 'האפליקציה עודכנה לגרסה {n}',
 
   // errors from the store

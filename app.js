@@ -3,7 +3,7 @@ import { PRESETS, CATEGORIES, UNITS } from './presets.js';
 import { t, getLang, setLang, LANGS, itemName, itemKey } from './i18n.js';
 
 // Bump this together with version.json on every change – installed apps compare the two and update themselves.
-const APP_VERSION = 13;
+const APP_VERSION = 14;
 
 /* ---------- helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -1025,9 +1025,19 @@ async function checkForUpdate(manual) {
   pendingUpdate = remote;
   applyUpdate(manual);
 }
+// Remembers the last version we reloaded for, so the app never reloads in a loop when the new files
+// haven't reached the phone yet (GitHub keeps copies of files for up to 10 minutes).
+const TRIED = 'pantry.updateTried';
 async function applyUpdate(force) {
   if (!pendingUpdate || updating) return;
   if (!force && sheetOpen && document.visibilityState === 'visible') return;
+  let tried = null; try { tried = JSON.parse(sessionStorage.getItem(TRIED) || 'null'); } catch {}
+  if (tried && tried.v >= +pendingUpdate.v && Date.now() - tried.at < 3 * 60 * 1000) {
+    if (force) toast('The update is still on its way. Try again in a few minutes.');
+    pendingUpdate = null;
+    return;
+  }
+  try { sessionStorage.setItem(TRIED, JSON.stringify({ v: +pendingUpdate.v, at: Date.now() })); } catch {}
   updating = true;
   try {
     const reg = 'serviceWorker' in navigator && (await navigator.serviceWorker.getRegistration());
@@ -1040,7 +1050,8 @@ async function applyUpdate(force) {
 {
   let u; try { u = JSON.parse(sessionStorage.getItem('pantry.updated') || 'null'); sessionStorage.removeItem('pantry.updated'); } catch {}
   const note = getLang() === 'he' ? u?.note_he || u?.note : u?.note;
-  if (u) setTimeout(() => notify({ text: note ? t('Updated: {x}', { x: note }) : t('App updated to version {n}', { n: u.v }) }), 600);
+  // Only say "Updated" if the new version really loaded.
+  if (u && APP_VERSION >= +u.v) setTimeout(() => notify({ text: note ? t('Updated: {x}', { x: note }) : t('App updated to version {n}', { n: u.v }) }), 600);
 }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') checkForUpdate();
