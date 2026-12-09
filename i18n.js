@@ -142,8 +142,8 @@ const HE = {
   'Copied, paste it in a message': 'הועתק, הדביקו בהודעה', 'Couldn’t share': 'לא הצלחנו לשתף',
   'Shopping list': 'רשימת קניות', '🛒 Shopping list ({x})': '🛒 רשימת קניות ({x})', '({n} {u} left)': '(נשארו {n} {u})',
   'Join our house on Family Pantry': 'הצטרפו לבית שלנו במזווה המשפחתי',
-  'Join "{name}" on Family Pantry so we can all see what\'s in the kitchen.\n\n1. Open this link and add the app to your home screen\n2. Make an account\n3. Use the code: {code}\n\n{link}':
-    'הצטרפו ל״{name}״ במזווה המשפחתי, כדי שכולנו נראה מה יש במטבח.\n\n1. פתחו את הקישור והוסיפו את האפליקציה למסך הבית\n2. צרו חשבון\n3. הקלידו את הקוד: {code}\n\n{link}',
+  'Join "{name}" on Family Pantry so we can all see what\'s in the kitchen 🏠\n\n1️⃣ Open this link:\n{link}\n(If it opens inside WhatsApp, tap ⋮ or the compass and open it in Chrome / Safari.)\n\n2️⃣ Install the app:\n📱 Samsung / Android: in Chrome, tap ⋮ at the top, then "Install app" (or "Add to Home screen").\n🍎 iPhone: in Safari, tap the Share button (square with an arrow) at the bottom, then "Add to Home Screen" and "Add".\n\n3️⃣ Open the app from your home screen and create an account.\n\n4️⃣ Join the house with the code: {code}':
+    'הצטרפו ל״{name}״ במזווה המשפחתי, כדי שכולנו נראה מה יש במטבח 🏠\n\n1️⃣ פתחו את הקישור:\n{link}\n(אם הוא נפתח בתוך וואטסאפ, הקישו על ⋮ או על המצפן ובחרו לפתוח בכרום / בספארי.)\n\n2️⃣ התקינו את האפליקציה:\n📱 סמסונג / אנדרואיד: בכרום, הקישו על ⋮ למעלה ואז ״התקנת האפליקציה״ (או ״הוספה למסך הבית״).\n🍎 אייפון: בספארי, הקישו על כפתור השיתוף (ריבוע עם חץ) למטה, ואז ״הוספה למסך הבית״ ו״הוסף״.\n\n3️⃣ פתחו את האפליקציה ממסך הבית וצרו חשבון.\n\n4️⃣ הצטרפו לבית עם הקוד: {code}',
 
   // install + updates
   'Get the app:': 'להתקנת האפליקציה:', 'Dismiss': 'סגירה',

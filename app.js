@@ -3,7 +3,7 @@ import { PRESETS, CATEGORIES, UNITS } from './presets.js';
 import { t, getLang, setLang, LANGS, itemName, itemKey } from './i18n.js';
 
 // Bump this together with version.json on every change – installed apps compare the two and update themselves.
-const APP_VERSION = 12;
+const APP_VERSION = 13;
 
 /* ---------- helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -793,7 +793,7 @@ async function createHouse(name) {
 }
 function inviteText(h) {
   const link = `${location.origin}${location.pathname}?join=${h.inviteCode}`;
-  return { title: t('Join our house on Family Pantry'), text: t('Join "{name}" on Family Pantry so we can all see what\'s in the kitchen.\n\n1. Open this link and add the app to your home screen\n2. Make an account\n3. Use the code: {code}\n\n{link}', { name: h.name, code: h.inviteCode, link }) };
+  return { title: t('Join our house on Family Pantry'), text: t('Join "{name}" on Family Pantry so we can all see what\'s in the kitchen 🏠\n\n1️⃣ Open this link:\n{link}\n(If it opens inside WhatsApp, tap ⋮ or the compass and open it in Chrome / Safari.)\n\n2️⃣ Install the app:\n📱 Samsung / Android: in Chrome, tap ⋮ at the top, then "Install app" (or "Add to Home screen").\n🍎 iPhone: in Safari, tap the Share button (square with an arrow) at the bottom, then "Add to Home Screen" and "Add".\n\n3️⃣ Open the app from your home screen and create an account.\n\n4️⃣ Join the house with the code: {code}', { name: h.name, code: h.inviteCode, link }) };
 }
 async function shareText(data) {
   if (navigator.share) { try { await navigator.share(data); return; } catch (e) { if (e.name === 'AbortError') return; } }
