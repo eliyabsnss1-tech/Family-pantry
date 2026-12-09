@@ -2,7 +2,7 @@ import { createStore, cleanCode } from './store.js';
 import { PRESETS, CATEGORIES, UNITS } from './presets.js';
 
 // Bump this together with version.json on every change – installed apps compare the two and update themselves.
-const APP_VERSION = 5;
+const APP_VERSION = 6;
 
 /* ---------- helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -875,10 +875,14 @@ document.addEventListener('click', async (e) => {
     if (!it) return;
     buzz();
     const before = +it.amount || 0;
-    const res = await openQty({ title: 'I bought…', name: it.name, emoji: it.emoji, unit: it.unit, amount: +it.step || 1, step: +it.step || 1, current: before });
+    const res = await openQty({ title: 'I bought…', name: it.name, emoji: it.emoji, unit: it.unit, amount: +it.step || 1, step: +it.step || 1, current: before, editUnit: true });
     if (!res) return;
-    store.updateItem(S.houseId, it.id, { amount: before + res.amount }).catch((err) => toast(err.message));
-    notify({ emoji: it.emoji, bold: it.name, text: `+${fmt(res.amount)} ${it.unit}, back in the pantry`, action: { label: 'Undo', fn: undoAmount(it, before) } });
+    // A new unit (e.g. "kg" instead of "pack") means the old amount doesn't count in it, so start from what was bought.
+    const unitChanged = res.unit !== it.unit;
+    const patch = unitChanged ? { amount: res.amount, unit: res.unit } : { amount: before + res.amount };
+    store.updateItem(S.houseId, it.id, patch).catch((err) => toast(err.message));
+    const undo = unitChanged ? () => store.updateItem(S.houseId, it.id, { amount: before, unit: it.unit }).catch((e) => toast(e.message)) : undoAmount(it, before);
+    notify({ emoji: it.emoji, bold: it.name, text: `+${fmt(res.amount)} ${res.unit}, back in the pantry`, action: { label: 'Undo', fn: undo } });
     return;
   }
   const tr = e.target.closest('[data-trash]');
