@@ -72,6 +72,10 @@ svg { width: 24px; height: 24px; fill: currentColor; display: block; }
 .btn.filled { background: var(--accent); color: var(--on-accent); }
 .btn.tonal { background: var(--tonal); color: var(--on-tonal); }
 .btn.filled, .btn.tonal { transition: background-color .2s, color .2s; }
+/* Create-house button: strong blue when a name is typed, grey when empty */
+.btn.ready { background: #1a66e8; color: #fff; transition: background-color .2s, color .2s; }
+.ios .btn.ready { background: #007aff; }
+.btn.not-ready { background: var(--surface-2); color: var(--text-2); transition: background-color .2s, color .2s; }
 .btn.text { color: var(--accent); font-weight: 500; }
 .btn.wide { width: 100%; }
 .btn svg { width: 20px; height: 20px; }

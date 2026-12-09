@@ -3,7 +3,7 @@ import { PRESETS, CATEGORIES, UNITS } from './presets.js';
 import { t, getLang, setLang, LANGS, itemName, itemKey } from './i18n.js';
 
 // Bump this together with version.json on every change – installed apps compare the two and update themselves.
-const APP_VERSION = 15;
+const APP_VERSION = 16;
 
 /* ---------- helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -429,7 +429,7 @@ function renderWelcome() {
       <h3>${t('Make a new house')}</h3>
       <p class="muted">${t('You’ll get a code to share with your family.')}</p>
       <input class="field" id="newHouse" placeholder="${t('House name')}" value="${esc(t('{name}’s House', { name: S.user.name }))}" autocomplete="off">
-      <button class="btn filled wide" data-act="create">${t('Create house')}</button>
+      <button class="btn wide ready" data-act="create">${t('Create house')}</button>
     </section>
     <button class="btn text wide" data-act="signout">${t('Sign out')}</button>
   </div>`;
@@ -819,7 +819,7 @@ const acts = {
     title: t('Another house'),
     body: `<section class="card-block"><h3>${t('Join a house')}</h3><input class="field code-field" id="joinCode2" dir="ltr" placeholder="ABC123" maxlength="8" autocapitalize="characters" autocomplete="off"><button class="btn filled wide" data-act="join2">${t('Join house')}</button></section>
       <div class="or"><span>${t('or')}</span></div>
-      <section class="card-block"><h3>${t('Make a new house')}</h3><input class="field" id="newHouse2" placeholder="${t('House name')}" autocomplete="off"><button class="btn tonal wide" data-act="create2">${t('Create house')}</button></section>`,
+      <section class="card-block"><h3>${t('Make a new house')}</h3><input class="field" id="newHouse2" placeholder="${t('House name')}" autocomplete="off"><button class="btn wide not-ready" data-act="create2">${t('Create house')}</button></section>`,
   }),
   join2: () => joinWithCode($('#joinCode2').value),
   create2: () => createHouse($('#newHouse2').value.trim()),
@@ -942,7 +942,7 @@ document.addEventListener('input', (e) => {
   if (e.target.id === 'search') { S.search = e.target.value; renderList(); }
   if (e.target.id === 'newHouse' || e.target.id === 'newHouse2') {
     const ready = !!e.target.value.trim(), btn = e.target.nextElementSibling;
-    btn?.classList.toggle('filled', ready); btn?.classList.toggle('tonal', !ready);
+    btn?.classList.toggle('ready', ready); btn?.classList.toggle('not-ready', !ready);
   }
 });
 document.addEventListener('keydown', (e) => {
