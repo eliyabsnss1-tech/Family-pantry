@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2f9a5a"/>
-      <stop offset="1" stop-color="#1b6c3f"/>
+      <stop offset="0" stop-color="#4c8df6"/>
+      <stop offset="1" stop-color="#0b57d0"/>
     </linearGradient>
   </defs>
   <rect width="512" height="512" fill="url(#bg)"/>
@@ -10,7 +10,7 @@
   <path d="M256 92 98 214h44v34h228v-34h44Z" fill="#fff" opacity=".96"/>
   <!-- shelf body -->
   <rect x="142" y="248" width="228" height="180" rx="14" fill="#fff" opacity=".96"/>
-  <rect x="160" y="330" width="192" height="10" rx="5" fill="#1b6c3f" opacity=".35"/>
+  <rect x="160" y="330" width="192" height="10" rx="5" fill="#0b57d0" opacity=".35"/>
   <!-- jars -->
   <rect x="172" y="270" width="44" height="58" rx="10" fill="#f4b740"/>
   <rect x="168" y="262" width="52" height="14" rx="5" fill="#c9862a"/>
@@ -19,7 +19,7 @@
   <rect x="296" y="266" width="44" height="62" rx="10" fill="#7cc4e8"/>
   <rect x="292" y="258" width="52" height="14" rx="5" fill="#4b93bb"/>
   <!-- bottom shelf: carton + bag -->
-  <path d="M176 360h50v52h-50z" fill="#ffffff" stroke="#1b6c3f" stroke-width="6" stroke-opacity=".45"/>
+  <path d="M176 360h50v52h-50z" fill="#ffffff" stroke="#0b57d0" stroke-width="6" stroke-opacity=".45"/>
   <path d="M176 360l12-16h26l12 16z" fill="#7cc4e8"/>
   <path d="M250 412c-6-30 4-48 14-54h44c10 6 20 24 14 54z" fill="#e9d8b4"/>
   <rect x="270" y="350" width="32" height="12" rx="4" fill="#c9b285"/>

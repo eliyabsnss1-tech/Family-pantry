@@ -22,17 +22,19 @@
 
 /* ---------- Samsung / Material You colors ---------- */
 .android {
-  --bg: #f6faf6; --surface: #eaefea; --surface-2: #dfe5df; --text: #171d19; --text-2: #414942;
-  --sep: #c0c9c0; --accent: #1b6c3f; --on-accent: #fff; --tonal: #c9ecd3; --on-tonal: #05210f;
-  --danger: #ba1a1a; --warn: #8a5100; --ok: #1b6c3f; --bar: #e4eae4;
+  --bg: #f8f9ff; --surface: #eceef4; --surface-2: #e1e2e9; --text: #191c20; --text-2: #43474e;
+  --sep: #c3c6cf; --accent: #0b57d0; --on-accent: #fff; --tonal: #d3e3fd; --on-tonal: #041e49;
+  --danger: #ba1a1a; --warn: #8a5100; --ok: #0b57d0; --bar: #eceef4;
+  --snack: #2e3036; --on-snack: #eff0f7; --snack-action: #a8c7fa;
   --font: "Roboto", "Samsung One", "SamsungOne", "Google Sans", system-ui, sans-serif;
   --r-group: 24px; --r-btn: 100px; --r-sheet: 28px;
 }
 @media (prefers-color-scheme: dark) {
   .android {
-    --bg: #101411; --surface: #1c211d; --surface-2: #262b27; --text: #dfe4de; --text-2: #c0c9c0;
-    --sep: #414942; --accent: #8bd7a2; --on-accent: #00391b; --tonal: #2a4e36; --on-tonal: #c9ecd3;
-    --danger: #ffb4ab; --warn: #ffb870; --ok: #8bd7a2; --bar: #1c211d;
+    --bg: #111318; --surface: #1d2024; --surface-2: #282a2f; --text: #e2e2e9; --text-2: #c3c6cf;
+    --sep: #43474e; --accent: #a8c7fa; --on-accent: #062e6f; --tonal: #0842a0; --on-tonal: #d3e3fd;
+    --danger: #ffb4ab; --warn: #ffb870; --ok: #a8c7fa; --bar: #1d2024;
+    --snack: #e2e2e9; --on-snack: #2e3036; --snack-action: #0b57d0;
   }
 }
 
@@ -121,7 +123,6 @@ svg { width: 24px; height: 24px; fill: currentColor; display: block; }
 /* ---------- app shell ---------- */
 .shell { min-height: 100dvh; padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 .content { padding: 0 16px 24px; max-width: 720px; margin: 0 auto; }
-.android .content { padding-bottom: 88px; }
 
 .appbar { position: sticky; top: 0; z-index: 10; padding-top: env(safe-area-inset-top); background: var(--bg); }
 .appbar-row { display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 8px 0 16px; max-width: 720px; margin: 0 auto; }
@@ -138,7 +139,9 @@ svg { width: 24px; height: 24px; fill: currentColor; display: block; }
 .android .appbar-row { height: 64px; padding: 0 12px 0 16px; }
 .android .small-title { order: -1; text-align: left; font-size: 22px; font-weight: 400; }
 .android .house-chip { background: var(--tonal); color: var(--on-tonal); padding: 6px 10px 6px 14px; border-radius: 8px; font-size: 14px; font-weight: 500; }
-.android .add-ios, .android .icon-btn-spacer { display: none; }
+.android .icon-btn-spacer { display: none; }
+.android .top-btn { width: 40px; height: 40px; background: var(--tonal); color: var(--on-tonal); margin-left: 4px; flex: none; }
+.android .house-chip { min-width: 0; flex-shrink: 1; }
 
 /* bottom tab bar */
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: space-around; background: var(--bar); padding-bottom: env(safe-area-inset-bottom); }
@@ -157,10 +160,6 @@ svg { width: 24px; height: 24px; fill: currentColor; display: block; }
 .android .tab-label { font-size: 12px; font-weight: 600; }
 .android .badge { background: var(--danger); color: var(--bg); top: 0; right: 10px; }
 
-/* floating "Add" button (Android only) */
-.fab { display: none; }
-.android .fab { position: fixed; right: 16px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 15; display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 20px 0 16px; border-radius: 16px; background: var(--tonal); color: var(--on-tonal); font-weight: 500; box-shadow: 0 3px 8px rgba(0, 0, 0, .18), 0 1px 3px rgba(0, 0, 0, .12); transition: transform .12s; }
-.android .fab:active { transform: scale(.95); }
 
 /* search */
 .search { position: relative; margin: 4px 0 8px; }
@@ -340,6 +339,16 @@ svg { width: 24px; height: 24px; fill: currentColor; display: block; }
 .edit-hint { display: flex; align-items: center; gap: 10px; margin: 2px 0 6px; padding: 10px 14px; border-radius: 12px; background: var(--tonal); color: var(--on-tonal); font-size: 14px; font-weight: 500; }
 .edit-hint svg { width: 18px; height: 18px; }
 
+/* To Buy rows: "Add" (bought it) + trash */
+.buy-row .item-main { padding-right: 8px; }
+.buy-add { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 14px 0 10px; border-radius: 99px; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 15px; transition: transform .08s; }
+.buy-add svg { width: 18px; height: 18px; }
+.buy-add:active { transform: scale(.94); }
+.android .buy-add { height: 40px; font-weight: 500; }
+.trash { flex: none; width: 44px; height: 44px; margin: 0 4px; display: grid; place-items: center; border-radius: 50%; color: var(--text-2); }
+.trash svg { width: 22px; height: 22px; }
+.trash:active { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+
 /* "3 things are out" link at the top of the pantry */
 .out-note { display: block; width: 100%; text-align: left; margin: 2px 0 6px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--danger) 10%, transparent); color: var(--danger); font-size: 14px; font-weight: 500; }
 
@@ -368,12 +377,18 @@ svg { width: 24px; height: 24px; fill: currentColor; display: block; }
 .android .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 22px; }
 .android .dialog-actions button { padding: 10px 12px; color: var(--accent); font-weight: 500; font-size: 14px; border-radius: 20px; }
 
-/* ---------- toast / snackbar ---------- */
-#toast { position: fixed; left: 50%; z-index: 70; max-width: calc(100% - 32px); padding: 12px 18px; font-size: 15px; pointer-events: none; opacity: 0; transition: opacity .2s, transform .2s; }
-.ios #toast { top: calc(env(safe-area-inset-top) + 10px); transform: translate(-50%, -20px); border-radius: 22px; background: var(--surface); color: var(--text); font-weight: 500; box-shadow: 0 8px 24px rgba(0, 0, 0, .16); }
-.android #toast { bottom: calc(96px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); border-radius: 4px; background: #2e322f; color: #eff1ec; font-size: 14px; min-width: 280px; box-shadow: 0 3px 8px rgba(0, 0, 0, .25); }
-@media (prefers-color-scheme: dark) { .android #toast { background: #dfe4de; color: #2e322f; } }
+/* ---------- message bar ---------- */
+#toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 92px); z-index: 70; width: calc(100% - 24px); max-width: 480px; display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 14px; min-height: 52px; font-size: 15px; line-height: 1.3; pointer-events: none; opacity: 0; transform: translate(-50%, 16px) scale(.98); transition: opacity .2s, transform .25s cubic-bezier(.2, .8, .2, 1); }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
+#toast.show.has-action { pointer-events: auto; }
+.toast-emoji { font-size: 24px; line-height: 1; flex: none; }
+.toast-text { flex: 1; min-width: 0; padding: 4px 0; }
+.toast-text b { font-weight: 600; }
+.toast-action { flex: none; padding: 8px 14px; border-radius: 99px; font-weight: 600; font-size: 15px; }
+.ios #toast { border-radius: 16px; background: color-mix(in srgb, var(--surface) 86%, transparent); -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px); color: var(--text); box-shadow: 0 10px 30px rgba(0, 0, 0, .18), 0 0 0 .5px var(--sep); }
+.ios .toast-action { color: var(--accent); background: var(--tonal); }
+.android #toast { border-radius: 14px; background: var(--snack); color: var(--on-snack); box-shadow: 0 4px 12px rgba(0, 0, 0, .25); }
+.android .toast-action { color: var(--snack-action); }
+.android .toast-action:active { background: color-mix(in srgb, var(--snack-action) 18%, transparent); }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation-duration: .01ms !important; } }
-@media (min-width: 720px) { .android .fab { right: calc(50% - 344px); } }

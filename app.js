@@ -2,7 +2,7 @@ import { createStore, cleanCode } from './store.js';
 import { PRESETS, CATEGORIES, UNITS } from './presets.js';
 
 // Bump this together with version.json on every change – installed apps compare the two and update themselves.
-const APP_VERSION = 3;
+const APP_VERSION = 4;
 
 /* ---------- helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -26,13 +26,14 @@ document.documentElement.classList.remove('ios', 'android');
 document.documentElement.classList.add(isIOS ? 'ios' : 'android');
 if (!isIOS) {
   const [light, dark] = document.querySelectorAll('meta[name=theme-color]');
-  light.content = '#f6faf6'; dark.content = '#101411';
+  light.content = '#f8f9ff'; dark.content = '#111318';
 }
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
 const ICON = {
   pantry: '<svg viewBox="0 0 24 24"><path d="M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm1 2v6h14V5H5Zm0 8v6h14v-6H5Zm3-6h3v2H8V7Zm0 8h3v2H8v-2Zm6-8h2v2h-2V7Zm0 8h2v2h-2v-2Z"/></svg>',
   cart: '<svg viewBox="0 0 24 24"><path d="M7 18a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm10 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM1 2h3.3l.9 2H21a1 1 0 0 1 .9 1.4l-3.6 7A2 2 0 0 1 16.6 14H8.1l-1 2H19v2H7a2 2 0 0 1-1.8-2.9L6.6 12.2 3 4H1V2Zm5.2 4 2.3 6h8.1l3.1-6H6.2Z"/></svg>',
+  gear: '<svg viewBox="0 0 24 24"><path d="M19.4 13a7.7 7.7 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.7 7.7 0 0 0 0 2l-2.2 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5-2.1-1.6ZM13 19h-2l-.3-2.2-.6-.2a5.5 5.5 0 0 1-1.6-.9l-.5-.4-2 .8-1-1.7 1.7-1.3-.1-.7a5.6 5.6 0 0 1 0-1.8l.1-.7-1.7-1.3 1-1.7 2 .8.5-.4c.5-.4 1-.7 1.6-.9l.6-.2L11 5h2l.3 2.2.6.2c.6.2 1.1.5 1.6.9l.5.4 2-.8 1 1.7-1.7 1.3.1.7a5.6 5.6 0 0 1 0 1.8l-.1.7 1.7 1.3-1 1.7-2-.8-.5.4c-.5.4-1 .7-1.6.9l-.6.2L13 19Zm-1-10.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm0 5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/></svg>',
   house: '<svg viewBox="0 0 24 24"><path d="M12 3 2 11.5l1.3 1.5L5 11.6V21h5v-6h4v6h5v-9.4l1.7 1.4 1.3-1.5L12 3Zm5 16h-1v-6H8v6H7v-9.1l5-4.3 5 4.3V19Z"/></svg>',
   plus: '<svg viewBox="0 0 24 24"><path d="M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7V4Z"/></svg>',
   minus: '<svg viewBox="0 0 24 24"><path d="M4 11h16v2H4z"/></svg>',
@@ -74,14 +75,20 @@ try {
   throw e;
 }
 
-/* ---------- toast ---------- */
+/* ---------- message bar (with optional emoji and Undo) ---------- */
 let toastT;
-function toast(msg) {
+function notify({ text, emoji = '', bold = '', action = null, ms = 2600 }) {
   let t = $('#toast');
   if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); document.body.append(t); }
-  t.textContent = msg; t.classList.add('show');
-  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2400);
+  t.innerHTML = `${emoji ? `<span class="toast-emoji">${esc(emoji)}</span>` : ''}<span class="toast-text">${bold ? `<b>${esc(bold)}</b> ` : ''}${esc(text)}</span>${action ? `<button class="toast-action">${esc(action.label)}</button>` : ''}`;
+  t.classList.toggle('has-action', !!action);
+  if (action) $('.toast-action', t).onclick = () => { t.classList.remove('show'); action.fn(); };
+  t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), action ? Math.max(ms, 4500) : ms);
 }
+const toast = (msg) => notify({ text: msg });
+// Puts an item back to the amount it had, for Undo.
+const undoAmount = (it, amount) => () => store.updateItem(S.houseId, it.id, { amount }).catch((e) => toast(e.message));
 
 /* ---------- dialogs (iOS alert / Material dialog) ---------- */
 function dialog({ title, message = '', input = null, ok = 'OK', cancel = 'Cancel', danger = false }) {
@@ -342,7 +349,7 @@ function renderWelcome() {
 }
 
 function renderMain() {
-  const titles = { pantry: 'Pantry', shop: 'To Buy', house: 'House' };
+  const titles = { pantry: 'Pantry', shop: 'To Buy', house: 'Settings' };
   const h = house();
   const need = S.items.filter(isLow).length;
   app.innerHTML = `<div class="shell">
@@ -350,17 +357,16 @@ function renderMain() {
       <div class="appbar-row">
         <button class="house-chip" data-act="switch" aria-label="Switch house">${esc(h.name)}${S.houses.length > 1 ? `<span class="icon">${ICON.chevron}</span>` : ''}</button>
         <h1 class="small-title">${titles[S.tab]}</h1>
-        ${S.tab !== 'house' ? editBtn() : ''}
-        ${S.editing ? '' : S.tab === 'pantry' ? `<button class="icon-btn add-ios" data-act="add" aria-label="Add item">${ICON.plus}</button>` : S.tab === 'shop' && need ? `<button class="icon-btn add-ios" data-act="sharelist" aria-label="Share list">${ICON.share}</button>` : '<span class="icon-btn-spacer"></span>'}
+        ${S.tab === 'pantry' || (S.tab === 'shop' && need) ? editBtn() : ''}
+        ${S.editing ? '' : S.tab === 'pantry' ? `<button class="icon-btn top-btn" data-act="add" aria-label="Add item">${ICON.plus}</button>` : S.tab === 'shop' && need ? `<button class="icon-btn top-btn" data-act="sharelist" aria-label="Share list">${ICON.share}</button>` : '<span class="icon-btn-spacer"></span>'}
       </div>
       <h1 class="large-title">${titles[S.tab]}</h1>
     </header>
     <main id="content" class="content"></main>
-    ${S.tab === 'pantry' && !S.editing ? `<button class="fab" data-act="add" aria-label="Add item">${ICON.plus}<span>Add</span></button>` : ''}
     <nav class="tabbar">
       ${tabBtn('pantry', 'Pantry', ICON.pantry)}
       ${tabBtn('shop', 'To Buy', ICON.cart, need)}
-      ${tabBtn('house', 'House', ICON.house)}
+      ${tabBtn('house', 'Settings', ICON.gear)}
     </nav>
   </div>`;
   renderTab();
@@ -393,13 +399,21 @@ const isLow = (it) => (+it.amount || 0) <= (+it.low || 0);
 
 function itemRow(it) {
   const amt = +it.amount || 0;
-  const status = amt <= 0 ? '<span class="pill out">Out</span>' : isLow(it) ? '<span class="pill low">Low</span>' : '';
+  const status = amt <= 0 ? '<span class="pill out">Out</span>' : isLow(it) ? `<span class="pill low">${S.tab === 'shop' ? `${fmt(amt)} left` : 'Low'}</span>` : '';
   const inner = `<span class="emoji">${esc(it.emoji || '📦')}</span>
       <span class="item-text"><span class="item-name">${esc(it.name)}</span><span class="item-sub">${S.editing ? `${fmt(amt)} ` : ''}${esc(it.unit || '')} ${status}</span></span>`;
   // Edit mode: the whole row is one button that opens the item; the −/+ buttons are hidden so nothing changes by accident.
   if (S.editing) {
     return `<div class="item editing ${amt <= 0 ? 'is-out' : ''}" data-id="${it.id}">
     <button class="item-main" data-edit="${it.id}" aria-label="Change ${esc(it.name)}">${inner}<span class="edit-mark icon">${ICON.pencil}</span></button></div>`;
+  }
+  // To Buy: one "Add" button (you bought it) and a trash can, instead of the −/number/+ stepper.
+  if (S.tab === 'shop') {
+    return `<div class="item buy-row" data-id="${it.id}">
+    <div class="item-main">${inner}</div>
+    <button class="buy-add" data-plus="${it.id}" aria-label="Bought ${esc(it.name)}, add ${fmt(it.step || 1)}">${ICON.plus}<span>Add</span></button>
+    <button class="trash" data-trash="${it.id}" aria-label="Delete ${esc(it.name)}">${ICON.trash}</button>
+  </div>`;
   }
   return `<div class="item ${amt <= 0 ? 'is-out' : ''}" data-id="${it.id}">
     <div class="item-main">${inner}</div>
@@ -448,7 +462,7 @@ function renderList() {
   } else if (S.tab === 'shop') {
     const need = S.items.filter(isLow).sort((a, b) => (+a.amount || 0) - (+b.amount || 0) || a.name.localeCompare(b.name));
     el.innerHTML = need.length
-      ? `${S.editing ? editHint() : '<p class="hint">Things that are out or running low. Tap + when you’ve bought them.</p>'}<div class="group">${need.map(itemRow).join('')}</div>
+      ? `${S.editing ? editHint() : '<p class="hint">Things that are out or running low. Tap Add when you’ve bought one.</p>'}<div class="group">${need.map(itemRow).join('')}</div>
          <button class="btn tonal wide share-btn" data-act="sharelist"><span class="icon">${ICON.share}</span>Send this list</button>`
       : `<div class="empty"><div class="big-emoji">✅</div><h3>Nothing to buy</h3><p>When something runs out or gets low, it shows up here.</p></div>`;
   } else {
@@ -766,7 +780,9 @@ document.addEventListener('click', async (e) => {
     const it = S.items.find((i) => i.id === m.dataset.minus);
     if (it && +it.amount > 0) {
       buzz();
-      if (+it.amount - (+it.step || 1) <= 0 && S.tab === 'pantry') toast(`${it.name} is out, moved to To Buy`);
+      if (+it.amount - (+it.step || 1) <= 0 && S.tab === 'pantry') {
+        notify({ emoji: it.emoji, bold: it.name, text: 'ran out and moved to To Buy', action: { label: 'Undo', fn: undoAmount(it, +it.amount) } });
+      }
       store.adjust(S.houseId, it, -(+it.step || 1)).catch((err) => toast(err.message));
     }
     return;
@@ -774,7 +790,22 @@ document.addEventListener('click', async (e) => {
   const p = e.target.closest('[data-plus]');
   if (p) {
     const it = S.items.find((i) => i.id === p.dataset.plus);
-    if (it) { buzz(); store.adjust(S.houseId, it, +it.step || 1).catch((err) => toast(err.message)); }
+    if (it) {
+      buzz();
+      const before = +it.amount || 0, after = before + (+it.step || 1);
+      if (isLow(it) && after > (+it.low || 0)) notify({ emoji: it.emoji, bold: it.name, text: 'is back in the pantry', action: { label: 'Undo', fn: undoAmount(it, before) } });
+      store.adjust(S.houseId, it, +it.step || 1).catch((err) => toast(err.message));
+    }
+    return;
+  }
+  const tr = e.target.closest('[data-trash]');
+  if (tr) {
+    const it = S.items.find((i) => i.id === tr.dataset.trash);
+    if (!it) return;
+    buzz();
+    const { id, updatedAt, ...copy } = it;
+    store.deleteItem(S.houseId, id).catch((err) => toast(err.message));
+    notify({ emoji: it.emoji, bold: it.name, text: 'deleted', action: { label: 'Undo', fn: () => store.addItem(S.houseId, copy).catch((err) => toast(err.message)) } });
     return;
   }
   const ed = e.target.closest('[data-edit]');
@@ -801,6 +832,8 @@ function watchItems() {
   S.unsubItems = store.watchItems(S.houseId, (items) => {
     S.items = items;
     if (S.tab === 'house' || !$('#list')) return renderBadge();
+    // The To Buy header buttons depend on whether the list is empty, so redraw the whole screen there.
+    if (S.tab === 'shop') return renderMain();
     renderList(); renderBadge();
   });
 }
