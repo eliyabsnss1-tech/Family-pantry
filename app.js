@@ -3,7 +3,7 @@ import { PRESETS, CATEGORIES, UNITS } from './presets.js';
 import { t, getLang, setLang, LANGS, itemName, itemKey } from './i18n.js';
 
 // Bump this together with version.json on every change – installed apps compare the two and update themselves.
-const APP_VERSION = 17;
+const APP_VERSION = 18;
 
 /* ---------- helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -599,9 +599,98 @@ function houseScreen() {
       <button class="row nav" data-act="checkupdate"><span class="row-text">${t('Check for updates')}</span><span class="row-value">v${APP_VERSION}</span></button>
       <button class="row nav danger" data-act="signout"><span class="row-text">${t('Sign out')}</span></button>
     </div>
-  </section>`;
+  </section>
+  ${store.isAdmin?.() ? `<section class="list-section"><h4 class="section-title">${t('Admin')}</h4>
+    <div class="group">
+      <button class="row nav" data-act="admin"><span class="row-text">🛡️ ${t('Admin panel')}</span></button>
+    </div>
+  </section>` : ''}`;
 }
 function hue(s) { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; }
+
+/* ---------- admin panel (only adminUid sees the button; firestore.rules enforce it, read-only) ---------- */
+const fmtDate = (ms, time = false) => (ms ? new Date(ms).toLocaleString(getLang() === 'he' ? 'he-IL' : 'en-GB',
+  time ? { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+
+async function openAdmin() {
+  const wrap = openSheet({ title: t('Admin panel'), page: true, back: t('Settings'), body: `<p class="muted center admin-loading">${t('Loading…')}</p>` });
+  const body = $('.sheet-body', wrap);
+  let data;
+  try { data = await store.adminOverview(); } catch (e) {
+    if (wrap.isConnected) body.innerHTML = `<div class="empty"><div class="big-emoji">🔒</div><h3>${t('Couldn’t load the admin data.')}</h3><p>${t('Make sure the new security rules are published in Firebase.')}</p><p class="muted">${esc(t(e.message))}</p></div>`;
+    return;
+  }
+  if (!wrap.isConnected) return;
+
+  // Accounts = saved profiles + anyone who is a member of a house (so older accounts show up too).
+  const acc = new Map(data.users.map((u) => [u.uid, { ...u, houses: [] }]));
+  for (const h of data.houses) for (const uid of h.members || []) {
+    if (!acc.has(uid)) acc.set(uid, { uid, name: h.memberNames?.[uid] || t('Someone'), notSeen: true, houses: [] });
+    acc.get(uid).houses.push(h.name);
+  }
+  const users = [...acc.values()].sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0) || String(a.name).localeCompare(b.name));
+  const houses = [...data.houses].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0) || a.name.localeCompare(b.name));
+  const items = houses.reduce((s, h) => s + (h.itemCount || 0), 0);
+  const nameOf = (uid) => acc.get(uid)?.name || t('Someone');
+  let tab = 'houses', q = '';
+
+  body.innerHTML = `<div class="admin-stats">
+      <div class="stat"><b>${houses.length}</b><span>${t('Houses')}</span></div>
+      <div class="stat"><b>${users.length}</b><span>${t('Accounts')}</span></div>
+      <div class="stat"><b>${items}</b><span>${t('Items')}</span></div>
+    </div>
+    <div class="segmented" role="tablist"><button class="seg active" data-atab="houses">${t('Houses')}</button><button class="seg" data-atab="users">${t('Accounts')}</button></div>
+    <div class="search"><span class="icon">${ICON.search}</span><input id="adminSearch" type="search" placeholder="${t('Search')}" autocomplete="off"></div>
+    <div id="adminList"></div>
+    <p class="hint admin-note">${t('Only you can see this. It’s read-only: nothing here can be changed.')}</p>`;
+
+  const match = (...xs) => !q || xs.some((x) => norm(String(x || '')).includes(q));
+  const draw = () => {
+    const list = $('#adminList', body);
+    if (tab === 'houses') {
+      const shown = houses.filter((h) => match(h.name, h.inviteCode, ...Object.values(h.memberNames || {})));
+      list.innerHTML = shown.length ? `<div class="group">${shown.map((h) => `<div class="admin-entry" data-hid="${esc(h.id)}">
+        <button class="row nav admin-toggle">
+          <span class="avatar" style="--h:${hue(h.id)}">🏠</span>
+          <span class="row-text">${esc(h.name)}<span class="muted block">${esc(t('Owner: {x}', { x: nameOf(h.ownerId) }))} · ${(h.members || []).length === 1 ? t('1 person') : t('{n} people', { n: (h.members || []).length })} · ${t('{n} items', { n: h.itemCount ?? '?' })}</span></span>
+          <span class="row-value">${fmtDate(h.createdAt)}</span>
+        </button><div class="admin-detail" hidden></div></div>`).join('')}</div>` : `<p class="hint">${t('Nothing found.')}</p>`;
+    } else {
+      const shown = users.filter((u) => match(u.name, u.username, ...u.houses));
+      list.innerHTML = shown.length ? `<div class="group">${shown.map((u) => `<div class="row admin-user">
+          <span class="avatar" style="--h:${hue(u.uid)}">${esc(String(u.name || '?').slice(0, 1).toUpperCase())}</span>
+          <span class="row-text">${esc(u.name)}${u.username ? ` <span class="muted" dir="ltr">@${esc(u.username)}</span>` : ''}${u.uid === S.user.uid ? `<span class="pill owner">${t('(you)')}</span>` : ''}
+            <span class="muted block">${u.houses.length ? esc(u.houses.join(', ')) : t('No house yet')}</span>
+            <span class="muted block small">${u.notSeen ? t('Hasn’t opened the new version yet') : esc([u.createdAt && t('Joined {x}', { x: fmtDate(u.createdAt) }), u.lastSeen && t('Last opened {x}', { x: fmtDate(u.lastSeen, true) })].filter(Boolean).join(' · '))}</span></span>
+        </div>`).join('')}</div><p class="hint">${t('Accounts appear here once they open the updated app. People already in a house show up right away.')}</p>` : `<p class="hint">${t('Nothing found.')}</p>`;
+    }
+  };
+  const openHouse = async (entry) => {
+    const det = $('.admin-detail', entry);
+    if (!det.hidden) { det.hidden = true; entry.classList.remove('open'); return; }
+    det.hidden = false; entry.classList.add('open');
+    const h = houses.find((x) => x.id === entry.dataset.hid);
+    const people = (h.members || []).map((uid) => `<li>${esc(h.memberNames?.[uid] || nameOf(uid))}${acc.get(uid)?.username ? ` <span class="muted" dir="ltr">@${esc(acc.get(uid).username)}</span>` : ''}${uid === h.ownerId ? `<span class="pill owner">${t('Owner')}</span>` : ''}</li>`).join('');
+    det.innerHTML = `<div class="admin-facts"><span>${t('Invite code')}: <b dir="ltr">${esc(h.inviteCode)}</b></span>${h.createdAt ? `<span>${esc(t('Created {x}', { x: fmtDate(h.createdAt) }))}</span>` : ''}</div>
+      <h5>${t('People')}</h5><ul>${people}</ul><h5>${t('Items')}</h5><div class="admin-items muted">${t('Loading…')}</div>`;
+    try {
+      const its = (await store.adminItems(h.id)).sort((a, b) => nm(a).localeCompare(nm(b)));
+      $('.admin-items', det).innerHTML = its.length
+        ? `<ul>${its.map((i) => `<li>${esc(i.emoji || '')} ${esc(nm(i))} <span class="muted">${fmt(i.amount)} ${esc(un(i.unit))}</span>${+i.amount <= 0 ? `<span class="pill out">${t('Out')}</span>` : ''}</li>`).join('')}</ul>`
+        : t('No items yet');
+      $('.admin-items', det).classList.remove('muted');
+    } catch (e) { $('.admin-items', det).textContent = t(e.message); }
+  };
+
+  body.addEventListener('click', (e) => {
+    const seg = e.target.closest('[data-atab]');
+    if (seg) { tab = seg.dataset.atab; body.querySelectorAll('[data-atab]').forEach((b) => b.classList.toggle('active', b === seg)); draw(); return; }
+    const tg = e.target.closest('.admin-toggle');
+    if (tg) openHouse(tg.closest('.admin-entry'));
+  });
+  $('#adminSearch', body).addEventListener('input', (e) => { q = norm(e.target.value.trim()); draw(); });
+  draw();
+}
 
 /* ---------- item sheets ---------- */
 function itemForm(it) {
@@ -864,6 +953,7 @@ const acts = {
   install: async () => { if (deferredInstall) { deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; renderList(); } },
   closehint: () => { LS.set('pantry.hintClosed', true); $('.install-hint')?.remove(); },
   checkupdate: () => checkForUpdate(true),
+  admin: () => openAdmin(),
   togglepw: (b) => {
     const inp = b.parentElement.querySelector('input'), show = inp.type === 'password';
     inp.type = show ? 'text' : 'password';

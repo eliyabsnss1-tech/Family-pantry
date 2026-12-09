@@ -459,3 +459,22 @@ svg { width: 24px; height: 24px; fill: currentColor; display: block; }
 .eye-btn { flex: none; width: 40px; height: 40px; margin-inline-end: -8px; display: grid; place-items: center; color: var(--text-2); border-radius: 50%; }
 .eye-btn svg { width: 22px; height: 22px; fill: currentColor; }
 .eye-btn[aria-pressed="true"] { color: var(--accent); }
+
+/* ---------- admin panel ---------- */
+.admin-loading { padding: 40px 0; }
+.admin-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 4px 0 14px; }
+.admin-stats .stat { background: var(--surface); border-radius: var(--r-group); padding: 14px 8px; text-align: center; }
+.admin-stats b { display: block; font-size: 26px; font-weight: 700; color: var(--accent); }
+.admin-stats span { font-size: 13px; color: var(--text-2); }
+.admin-entry + .admin-entry, .admin-user + .admin-user { border-top: .5px solid var(--sep); }
+.admin-entry .avatar { background: var(--tonal); font-size: 18px; }
+.admin-entry.open .admin-toggle { background: var(--surface-2); }
+.admin-detail { padding: 10px 16px 14px; font-size: 14px; }
+.admin-detail h5 { margin: 12px 0 4px; font-size: 12px; font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: .03em; }
+.admin-detail ul { margin: 0; padding: 0; list-style: none; }
+.admin-detail li { padding: 4px 0; }
+.admin-facts { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--text-2); }
+.admin-facts b { color: var(--text); letter-spacing: .08em; }
+.admin-user { align-items: flex-start; }
+.admin-note { margin-top: 0; text-align: center; }
+.block.small { font-size: .74em; margin-top: 2px; }

@@ -10,7 +10,9 @@ const {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   collection, doc, onSnapshot, query, where, getDoc, getDocs, addDoc, updateDoc,
   writeBatch, increment, serverTimestamp, arrayUnion, arrayRemove, deleteField,
+  setDoc, getCountFromServer,
 } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+import { adminUid } from './firebase-config.js';
 
 const ERRORS = {
   'auth/invalid-email': 'That username can’t be used. Try English letters and numbers.',
@@ -41,19 +43,45 @@ export function createFirebaseStore(config) {
   const toUser = (u) => u && { uid: u.uid, name: u.displayName || emailToUsername(u.email), username: emailToUsername(u.email) };
   const itemsCol = (houseId) => collection(db, 'houses', houseId, 'items');
 
+  // Keeps users/{uid} up to date so the admin can see every account. Never blocks or breaks the app.
+  const recordSeen = () => {
+    const u = me(); if (!u) return;
+    setDoc(doc(db, 'users', u.uid), {
+      name: myName(), username: emailToUsername(u.email),
+      createdAt: u.metadata?.creationTime ? new Date(u.metadata.creationTime).toISOString() : null,
+      lastSeen: serverTimestamp(),
+    }, { merge: true }).catch(() => {});
+  };
+  const ms = (v) => (v?.toMillis ? v.toMillis() : v ? Date.parse(v) || null : null);
+
   return {
     demo: false,
 
-    onAuth(cb) { return onAuthStateChanged(auth, (u) => cb(toUser(u))); },
+    onAuth(cb) { return onAuthStateChanged(auth, (u) => { if (u) recordSeen(); cb(toUser(u)); }); },
 
     signUp: wrap(async (name, username, password) => {
       const cred = await createUserWithEmailAndPassword(auth, usernameToEmail(username), password);
       await updateProfile(cred.user, { displayName: name.trim() });
+      recordSeen();
       return toUser(auth.currentUser);
     }),
     signIn: wrap(async (username, password) => toUser((await signInWithEmailAndPassword(auth, usernameToEmail(username), password)).user)),
     signOut: () => signOut(auth),
-    updateName: wrap(async (name) => { await updateProfile(me(), { displayName: name.trim() }); return toUser(me()); }),
+    updateName: wrap(async (name) => { await updateProfile(me(), { displayName: name.trim() }); recordSeen(); return toUser(me()); }),
+
+    // ----- admin (read-only; firestore.rules only lets adminUid do this) -----
+    isAdmin: () => !!adminUid && me()?.uid === adminUid,
+    adminOverview: wrap(async () => {
+      const [hs, us] = await Promise.all([getDocs(collection(db, 'houses')), getDocs(collection(db, 'users'))]);
+      const houses = await Promise.all(hs.docs.map(async (d) => {
+        const h = { id: d.id, ...d.data() };
+        const count = await getCountFromServer(itemsCol(d.id)).then((c) => c.data().count).catch(() => null);
+        return { ...h, createdAt: ms(h.createdAt), itemCount: count };
+      }));
+      const users = us.docs.map((d) => ({ uid: d.id, ...d.data(), createdAt: ms(d.data().createdAt), lastSeen: ms(d.data().lastSeen) }));
+      return { houses, users };
+    }),
+    adminItems: wrap(async (houseId) => (await getDocs(itemsCol(houseId))).docs.map((d) => ({ id: d.id, ...d.data() }))),
 
     watchHouses(cb) {
       const q = query(collection(db, 'houses'), where('members', 'array-contains', me().uid));

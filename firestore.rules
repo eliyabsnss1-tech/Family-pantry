@@ -15,6 +15,19 @@ service cloud.firestore {
         || request.resource.data.memberNames.diff(resource.data.memberNames).affectedKeys().hasOnly([uid()]);
     }
 
+    // The app's admin (the owner's account). Can READ every house, item and account, but not change them.
+    // Keep this the same as adminUid in firebase-config.js.
+    function isAdmin() { return signedIn() && uid() == '9KgfcxPEC1WwGUK4MWvSusGEz3m2'; }
+
+    // One small profile per account (name, username, when it was made, last time the app was opened).
+    // You can only write your own; only the admin can read them.
+    match /users/{userId} {
+      allow get: if isAdmin() || (signedIn() && uid() == userId);
+      allow list: if isAdmin();
+      allow create, update: if signedIn() && uid() == userId
+        && request.resource.data.keys().hasOnly(['name', 'username', 'createdAt', 'lastSeen']);
+    }
+
     // Invite codes: anyone signed in can look up ONE code (not list them all).
     match /invites/{code} {
       allow get: if signedIn();
@@ -26,6 +39,7 @@ service cloud.firestore {
     match /houses/{houseId} {
       allow get: if signedIn() && uid() in resource.data.members;
       allow list: if signedIn() && uid() in resource.data.members;
+      allow get, list: if isAdmin();
 
       // Making a house: you become the owner and the only member, with a fresh invite code.
       allow create: if signedIn()
@@ -60,6 +74,7 @@ service cloud.firestore {
       // Pantry items: everyone in the house can see and change them.
       match /items/{itemId} {
         allow read, write: if isMember(houseId);
+        allow read: if isAdmin();
       }
     }
   }

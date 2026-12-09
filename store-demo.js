@@ -29,6 +29,15 @@ export function createDemoStore() {
     demo: true,
     onAuth(cb) { authCbs.add(cb); setTimeout(() => cb(user())); return () => authCbs.delete(cb); },
 
+    // Admin panel: in demo mode every account on this phone counts as admin (it's all local anyway).
+    isAdmin: () => !!uid,
+    async adminOverview() {
+      const houses = Object.entries(data.houses).map(([hid, h]) => ({ id: hid, ...structuredClone(h), itemCount: Object.keys(data.items[hid] || {}).length }));
+      const users = Object.entries(data.users).map(([u, x]) => ({ uid: u, name: x.name, username: emailToUsername(x.email) }));
+      return { houses, users };
+    },
+    async adminItems(hid) { return Object.entries(data.items[hid] || {}).map(([iid, it]) => ({ id: iid, ...it })); },
+
     async signUp(name, username, password) {
       const email = usernameToEmail(username);
       must(password.length >= 6, 'Password needs at least 6 characters.');

@@ -8,3 +8,7 @@ export const firebaseConfig = {
   messagingSenderId: "29898225728",
   appId: "1:29898225728:web:ba68e1b997e6c465ce87a5",
 };
+
+// The one account that sees the Admin panel (Settings ▸ Admin panel). Must match isAdmin() in firestore.rules,
+// which is what really protects the data; this only decides whether the button shows.
+export const adminUid = "9KgfcxPEC1WwGUK4MWvSusGEz3m2";
