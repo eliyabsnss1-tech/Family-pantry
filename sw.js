@@ -1,7 +1,7 @@
-const V = 'pantry-v2';
+const V = 'pantry-v3';
 const SHELL = [
   './', './index.html', './styles.css', './app.js', './store.js', './store-demo.js', './store-firebase.js',
-  './firebase-config.js', './presets.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
+  './firebase-config.js', './presets.js', './i18n.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
 ];
 const FIREBASE = 'pantry-firebase-v1';
 

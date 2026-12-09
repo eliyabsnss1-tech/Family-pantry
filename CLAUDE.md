@@ -20,7 +20,8 @@ Installable PWA (no build step, plain ES modules) for tracking kitchen items per
 - Overlays stack with `onTop()` (each new screen gets a higher z-index). `openSheet({ page: true })` opens a full page that the phone's Back button closes.
 - Category and Unit use `openPicker()`, a searchable list. Custom categories are stored in `houses/{id}.categories`.
 - Platform look: `<html>` gets `.ios` (iPhone/iPad) or `.android` (everything else, Material You). All platform differences are in `styles.css` under those classes. Use `?platform=ios|android` to preview either look.
-- `presets.js`: categories, units and the common-items list.
+- `presets.js`: categories, units and the common-items list (stored in English).
+- `i18n.js`: Hebrew is the default (right-to-left), English is in Settings ▸ Language. Wrap every user-facing string in `t('English text', { x })` and add its Hebrew to `HE`. Common-item names, categories and units are stored in English and shown translated (`nm()`, `un()` in app.js). CSS uses logical properties (`margin-inline-start`, etc.); RTL-only fixes are under `[dir=rtl]`. `version.json` can carry `note_he`.
 - Icons come from `icon.svg` and are rendered to PNGs with headless Edge.
 
-localStorage keys: `pantry.house`, `pantry.pendingJoin`, `pantry.hintClosed`, `pantry-demo-db`, `pantry-demo-session`.
+localStorage keys: `pantry.lang`, `pantry.house`, `pantry.pendingJoin`, `pantry.hintClosed`, `pantry-demo-db`, `pantry-demo-session`.

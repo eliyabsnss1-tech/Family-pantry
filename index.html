@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
@@ -17,6 +17,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="styles.css">
 <script>
+  // Hebrew is the default language (right-to-left); set before paint so the page doesn't jump.
+  (function () { var l = 'he'; try { l = JSON.parse(localStorage.getItem('pantry.lang') || '"he"'); } catch (e) {} document.documentElement.lang = l === 'en' ? 'en' : 'he'; document.documentElement.dir = l === 'en' ? 'ltr' : 'rtl'; })();
   // Samsung / Material colors are set before paint so there's no flash of the wrong theme.
   if (!/iPad|iPhone|iPod/.test(navigator.userAgent) && !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) && new URLSearchParams(location.search).get('platform') !== 'ios')
     document.documentElement.classList.add('android');
