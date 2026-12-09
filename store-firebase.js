@@ -71,16 +71,24 @@ export function createFirebaseStore(config) {
 
     // ----- admin (read-only; firestore.rules only lets adminUid do this) -----
     isAdmin: () => !!adminUid && me()?.uid === adminUid,
-    adminOverview: wrap(async () => {
-      const [hs, us] = await Promise.all([getDocs(collection(db, 'houses')), getDocs(collection(db, 'users'))]);
-      const houses = await Promise.all(hs.docs.map(async (d) => {
-        const h = { id: d.id, ...d.data() };
-        const count = await getCountFromServer(itemsCol(d.id)).then((c) => c.data().count).catch(() => null);
-        return { ...h, createdAt: ms(h.createdAt), itemCount: count };
-      }));
-      const users = us.docs.map((d) => ({ uid: d.id, ...d.data(), createdAt: ms(d.data().createdAt), lastSeen: ms(d.data().lastSeen) }));
-      return { houses, users };
-    }),
+    // Live: cb({ houses, users }) again whenever a house or account is added, changed or removed.
+    adminWatch(cb, onError) {
+      let houses = null, users = null;
+      const counts = new Map();
+      const emit = () => { if (houses && users) cb({ houses: houses.map((h) => ({ ...h, itemCount: counts.get(h.id) ?? null })), users }); };
+      const count = (id) => getCountFromServer(itemsCol(id)).then((c) => { counts.set(id, c.data().count); emit(); }).catch(() => {});
+      const fail = (e) => { console.error(e); onError?.(friendly(e)); };
+      const offH = onSnapshot(collection(db, 'houses'), (snap) => {
+        houses = snap.docs.map((d) => ({ id: d.id, ...d.data(), createdAt: ms(d.data().createdAt) }));
+        snap.docChanges().forEach((ch) => { if (ch.type !== 'removed') count(ch.doc.id); });
+        emit();
+      }, fail);
+      const offU = onSnapshot(collection(db, 'users'), (snap) => {
+        users = snap.docs.map((d) => ({ uid: d.id, ...d.data(), createdAt: ms(d.data().createdAt), lastSeen: ms(d.data().lastSeen) }));
+        emit();
+      }, fail);
+      return () => { offH(); offU(); };
+    },
     adminItems: wrap(async (houseId) => (await getDocs(itemsCol(houseId))).docs.map((d) => ({ id: d.id, ...d.data() }))),
 
     watchHouses(cb) {

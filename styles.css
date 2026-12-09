@@ -462,7 +462,7 @@ svg { width: 24px; height: 24px; fill: currentColor; display: block; }
 
 /* ---------- admin panel ---------- */
 .admin-loading { padding: 40px 0; }
-.admin-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 4px 0 14px; }
+.admin-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 4px 0 14px; }
 .admin-stats .stat { background: var(--surface); border-radius: var(--r-group); padding: 14px 8px; text-align: center; }
 .admin-stats b { display: block; font-size: 26px; font-weight: 700; color: var(--accent); }
 .admin-stats span { font-size: 13px; color: var(--text-2); }
