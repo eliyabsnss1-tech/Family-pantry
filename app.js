@@ -2,7 +2,7 @@ import { createStore, cleanCode } from './store.js';
 import { PRESETS, CATEGORIES, UNITS } from './presets.js';
 
 // Bump this together with version.json on every change – installed apps compare the two and update themselves.
-const APP_VERSION = 4;
+const APP_VERSION = 5;
 
 /* ---------- helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -87,6 +87,8 @@ function notify({ text, emoji = '', bold = '', action = null, ms = 2600 }) {
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), action ? Math.max(ms, 4500) : ms);
 }
 const toast = (msg) => notify({ text: msg });
+// A message bar would cover the bottom of a screen sliding up, so hide it first.
+const hideToast = () => { clearTimeout(toastT); $('#toast')?.classList.remove('show'); };
 // Puts an item back to the amount it had, for Undo.
 const undoAmount = (it, amount) => () => store.updateItem(S.houseId, it.id, { amount }).catch((e) => toast(e.message));
 
@@ -99,6 +101,7 @@ function dialog({ title, message = '', input = null, ok = 'OK', cancel = 'Cancel
       <div class="dialog-body"><h3>${esc(title)}</h3>${message ? `<p>${esc(message)}</p>` : ''}
       ${input ? `<input class="field" id="dlgInput" value="${esc(input.value || '')}" placeholder="${esc(input.placeholder || '')}" autocomplete="off">` : ''}</div>
       <div class="dialog-actions">${cancel ? `<button data-r="0">${esc(cancel)}</button>` : ''}<button data-r="1" class="${danger ? 'danger' : 'primary'}">${esc(ok)}</button></div></div>`;
+    hideToast();
     document.body.append(wrap);
     requestAnimationFrame(() => wrap.classList.add('open'));
     const inp = $('#dlgInput', wrap);
@@ -132,6 +135,7 @@ function openSheet({ title, body, save = null, onSave = null, onMount = null }) 
       ${save ? `<button class="sheet-save" data-sheet="save">${esc(save)}</button>` : '<span class="sheet-spacer"></span>'}
     </div>
     <div class="sheet-body">${body}</div></div>`;
+  hideToast();
   document.body.append(wrap);
   sheetOpen = true;
   requestAnimationFrame(() => wrap.classList.add('open'));
@@ -162,6 +166,7 @@ function openPicker({ title, items, value, placeholder, newLabel, withEmoji, onC
       </div>
       <div class="picker-top"><div class="search"><span class="icon">${ICON.search}</span><input type="search" placeholder="${esc(placeholder)}" autocomplete="off" enterkeyhint="done"></div></div>
       <div class="sheet-body"><div class="picker-list"></div></div></div>`;
+    hideToast();
     document.body.append(wrap);
     requestAnimationFrame(() => wrap.classList.add('open'));
     const input = $('.picker-top input', wrap), list = $('.picker-list', wrap);
@@ -258,6 +263,65 @@ function pickUnit(current) {
     onCreate: async (name) => name.slice(0, 16),
   });
 }
+/* ---------- "how much?" screen: amount (and optionally icon + unit) before adding ---------- */
+const ITEM_EMOJIS = ['🥛', '🥚', '🧀', '🧈', '🍞', '🌾', '🍚', '🍝', '🥫', '🫘', '🍅', '🥒', '🥕', '🧅', '🥔', '🍎', '🍌', '🍋', '🍗', '🥩', '🐟', '🧂', '🍯', '☕', '🍵', '🧃', '🍪', '🍫', '🧻', '🧽', '📦'];
+// Resolves with { amount, emoji, unit }, or null if closed.
+function openQty({ title, name, emoji, unit, amount, step, okLabel = 'Add', editIcon = false, editUnit = false, current = null }) {
+  return new Promise((resolve) => {
+    let em = emoji || '📦', un = unit || 'pcs';
+    const choices = [...new Set([em, ...ITEM_EMOJIS])].slice(0, 24);
+    const wrap = document.createElement('div');
+    wrap.className = 'sheet-wrap picker-wrap qty-wrap';
+    wrap.innerHTML = `<div class="sheet qty-sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+      <div class="grabber"></div>
+      <div class="sheet-head">
+        <button class="sheet-cancel" data-q="close" aria-label="Close"><span class="ios-only">Cancel</span><span class="android-only icon">${ICON.close}</span></button>
+        <h2>${esc(title)}</h2><span class="sheet-spacer"></span>
+      </div>
+      <div class="sheet-body">
+        <div class="qty-hero"><span class="qty-emoji">${esc(em)}</span><span class="qty-name">${esc(name)}</span>${current != null ? `<span class="muted">You have ${fmt(current)} ${esc(un)}</span>` : ''}</div>
+        ${editIcon ? `<h4 class="section-title">Icon</h4><div class="group qty-icons"><div class="emoji-choices">${choices.map((e) => `<button class="emoji-choice ${e === em ? 'on' : ''}" data-qe="${esc(e)}">${esc(e)}</button>`).join('')}</div>
+          <label class="qty-own">Or type your own <input class="new-emoji" maxlength="4" value="" aria-label="Your own emoji"></label></div>` : ''}
+        <h4 class="section-title">How much${current != null ? ' did you buy' : ''}?</h4>
+        <div class="group qty-box">
+          <div class="qty-stepper"><button class="step big-step" data-qs="-">${ICON.minus}</button><input class="qty-input" type="number" inputmode="decimal" min="0" step="any" value="${fmt(amount)}" aria-label="Amount"><button class="step big-step" data-qs="+">${ICON.plus}</button></div>
+          ${editUnit ? `<button class="qty-unit" data-q="unit"><span class="qty-unit-val">${esc(un)}</span><span class="icon">${ICON.chevron}</span></button>` : `<div class="qty-unit static">${esc(un)}</div>`}
+          <div class="qty-quick">${[1, 2, 3, 5, 10].map((n) => `<button class="chip" data-qn="${n * (step || 1)}">${fmt(n * (step || 1))}</button>`).join('')}</div>
+        </div>
+        <button class="btn filled wide" data-q="ok">${esc(okLabel)}</button>
+      </div></div>`;
+    hideToast();
+    document.body.append(wrap);
+    requestAnimationFrame(() => wrap.classList.add('open'));
+    const input = $('.qty-input', wrap);
+    const close = (v) => { wrap.classList.remove('open'); setTimeout(() => wrap.remove(), 280); resolve(v ?? null); };
+    const setEmoji = (e) => { em = e; $('.qty-emoji', wrap).textContent = e; wrap.querySelectorAll('[data-qe]').forEach((b) => b.classList.toggle('on', b.dataset.qe === e)); };
+    wrap.addEventListener('input', (e) => { if (e.target.matches('.new-emoji') && e.target.value.trim()) setEmoji(e.target.value.trim()); });
+    wrap.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === input) { e.preventDefault(); $('[data-q="ok"]', wrap).click(); } });
+    wrap.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      if (e.target === wrap || e.target.closest('[data-q="close"]')) return close(null);
+      const qe = e.target.closest('[data-qe]');
+      if (qe) { buzz(); return setEmoji(qe.dataset.qe); }
+      const qs = e.target.closest('[data-qs]');
+      if (qs) { buzz(); const st = step || 1; input.value = fmt(Math.max(0, (parseFloat(input.value) || 0) + (qs.dataset.qs === '+' ? st : -st))); return; }
+      const qn = e.target.closest('[data-qn]');
+      if (qn) { buzz(); input.value = qn.dataset.qn; wrap.querySelectorAll('[data-qn]').forEach((b) => b.classList.toggle('on', b === qn)); return; }
+      if (e.target.closest('[data-q="unit"]')) {
+        const v = await pickUnit(un);
+        if (v != null) { un = v; $('.qty-unit-val', wrap).textContent = v; }
+        return;
+      }
+      if (e.target.closest('[data-q="ok"]')) {
+        const a = parseFloat(String(input.value).replace(',', '.'));
+        if (!(a > 0)) { toast('Choose how much'); return; }
+        close({ amount: a, emoji: em, unit: un });
+      }
+    });
+    dragToClose(wrap, () => close(null));
+  });
+}
+
 function closeSheet(instant) {
   const w = $('#sheet');
   if (!w) return;
@@ -411,7 +475,7 @@ function itemRow(it) {
   if (S.tab === 'shop') {
     return `<div class="item buy-row" data-id="${it.id}">
     <div class="item-main">${inner}</div>
-    <button class="buy-add" data-plus="${it.id}" aria-label="Bought ${esc(it.name)}, add ${fmt(it.step || 1)}">${ICON.plus}<span>Add</span></button>
+    <button class="buy-add" data-buy="${it.id}" aria-label="Bought ${esc(it.name)}">${ICON.plus}<span>Add</span></button>
     <button class="trash" data-trash="${it.id}" aria-label="Delete ${esc(it.name)}">${ICON.trash}</button>
   </div>`;
   }
@@ -614,7 +678,7 @@ function openAdd(prefill = '') {
       };
       drawGrid();
       $('#presetSearch', root).addEventListener('input', drawGrid);
-      root.addEventListener('click', (e) => {
+      root.addEventListener('click', async (e) => {
         const seg = e.target.closest('[data-seg]');
         if (seg) {
           const which = seg.dataset.seg;
@@ -630,10 +694,17 @@ function openAdd(prefill = '') {
         const pb = e.target.closest('[data-preset]');
         if (pb) {
           const p = PRESETS.find((x) => x.name === pb.dataset.preset);
-          const have = findByName(p.name);
           buzz();
-          if (have) { store.adjust(S.houseId, have, have.step || 1).catch((err) => toast(err.message)); toast(`${p.name} is back in the pantry`); }
-          else { store.addItem(S.houseId, { ...p, amount: p.step, low: 0 }).catch((err) => toast(err.message)); toast(`Added ${p.name}`); }
+          const have = findByName(p.name);
+          const res = await openQty({
+            title: 'Add to pantry', name: p.name, emoji: have?.emoji || p.emoji, unit: have?.unit || p.unit,
+            amount: p.step, step: have?.step || p.step, editIcon: true, editUnit: true,
+          });
+          if (!res) return;
+          const again = findByName(p.name);
+          if (again) store.updateItem(S.houseId, again.id, { amount: (+again.amount || 0) + res.amount, emoji: res.emoji, unit: res.unit }).catch((err) => toast(err.message));
+          else store.addItem(S.houseId, { ...p, emoji: res.emoji, unit: res.unit, amount: res.amount, low: 0 }).catch((err) => toast(err.message));
+          notify({ emoji: res.emoji, bold: p.name, text: `added (${fmt(res.amount)} ${res.unit})` });
           setTimeout(drawGrid, 60);
         }
         if (e.target.closest('[data-act="addcustom"]')) {
@@ -796,6 +867,18 @@ document.addEventListener('click', async (e) => {
       if (isLow(it) && after > (+it.low || 0)) notify({ emoji: it.emoji, bold: it.name, text: 'is back in the pantry', action: { label: 'Undo', fn: undoAmount(it, before) } });
       store.adjust(S.houseId, it, +it.step || 1).catch((err) => toast(err.message));
     }
+    return;
+  }
+  const by = e.target.closest('[data-buy]');
+  if (by) {
+    const it = S.items.find((i) => i.id === by.dataset.buy);
+    if (!it) return;
+    buzz();
+    const before = +it.amount || 0;
+    const res = await openQty({ title: 'I bought…', name: it.name, emoji: it.emoji, unit: it.unit, amount: +it.step || 1, step: +it.step || 1, current: before });
+    if (!res) return;
+    store.updateItem(S.houseId, it.id, { amount: before + res.amount }).catch((err) => toast(err.message));
+    notify({ emoji: it.emoji, bold: it.name, text: `+${fmt(res.amount)} ${it.unit}, back in the pantry`, action: { label: 'Undo', fn: undoAmount(it, before) } });
     return;
   }
   const tr = e.target.closest('[data-trash]');

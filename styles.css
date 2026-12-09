@@ -339,6 +339,35 @@ svg { width: 24px; height: 24px; fill: currentColor; display: block; }
 .edit-hint { display: flex; align-items: center; gap: 10px; margin: 2px 0 6px; padding: 10px 14px; border-radius: 12px; background: var(--tonal); color: var(--on-tonal); font-size: 14px; font-weight: 500; }
 .edit-hint svg { width: 18px; height: 18px; }
 
+/* ---------- "How much?" screen ---------- */
+.qty-wrap { z-index: 56; }
+.qty-sheet .sheet-body { padding-top: 0; }
+.qty-hero { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0 6px; text-align: center; }
+.qty-emoji { font-size: 60px; line-height: 1.1; }
+.qty-name { font-size: 22px; font-weight: 700; }
+.android .qty-name { font-weight: 500; }
+.qty-hero .muted { font-size: 14px; }
+.qty-icons { padding: 8px 10px 12px; }
+.qty-icons .emoji-choices { margin: 0; justify-content: center; }
+.qty-icons .emoji-choice { width: 44px; height: 44px; font-size: 24px; }
+.qty-own { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; font-size: 14px; color: var(--text-2); }
+.qty-own .new-emoji { width: 52px; height: 40px; border: 0; border-radius: 10px; background: var(--bg); text-align: center; font-size: 22px; outline: none; }
+.qty-box { padding: 18px 14px 14px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.qty-stepper { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.big-step { width: 56px; height: 56px; background: var(--tonal); color: var(--on-tonal); }
+.big-step svg { width: 28px; height: 28px; }
+.qty-input { width: 120px; border: 0; background: none; text-align: center; font-size: 40px; font-weight: 700; color: var(--text); outline: none; font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
+.qty-input::-webkit-inner-spin-button, .qty-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.qty-unit { display: inline-flex; align-items: center; gap: 2px; padding: 6px 10px 6px 16px; border-radius: 99px; background: var(--surface-2); color: var(--text); font-weight: 500; }
+.qty-unit.static { padding: 6px 16px; color: var(--text-2); }
+.qty-unit svg { width: 20px; height: 20px; }
+.qty-quick { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.chip { min-width: 48px; height: 36px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--sep); font-weight: 500; font-size: 15px; }
+.ios .chip { border: 0; background: var(--surface-2); }
+.android .chip { border-radius: 8px; }
+.chip.on { background: var(--tonal); color: var(--on-tonal); border-color: transparent; }
+.qty-sheet .btn.wide { margin-top: 4px; }
+
 /* To Buy rows: "Add" (bought it) + trash */
 .buy-row .item-main { padding-right: 8px; }
 .buy-add { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 14px 0 10px; border-radius: 99px; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 15px; transition: transform .08s; }
