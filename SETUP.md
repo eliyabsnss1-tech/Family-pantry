@@ -24,11 +24,11 @@ Takes about 15 minutes, only once.
 
 ## Step 2: Put it online (GitHub Pages)
 
-1. On **https://github.com/new** make a new **public** repository called `family-pantry` (same account as My-Watchlist).
+1. On **https://github.com/new** make a new **public** repository called `Family-pantry` (same account as My-Watchlist).
 2. Upload this folder to it (or ask Claude to do it for you).
 3. In the repository: **Settings ▸ Pages** → **Source: Deploy from a branch** → branch **main**, folder **/ (root)** → **Save**.
    After about a minute your app is live at:
-   **https://eliyabsnss1-tech.github.io/family-pantry/**
+   **https://eliyabsnss1-tech.github.io/Family-pantry/**
 4. Back in Firebase: **Authentication ▸ Settings ▸ Authorized domains** → **Add domain** → `eliyabsnss1-tech.github.io`.
 
 ## Step 3: Install it on phones

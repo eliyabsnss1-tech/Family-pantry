@@ -1,6 +1,6 @@
 # Family Pantry
 
-Installable PWA (no build step, plain ES modules) for tracking kitchen items per "house". Meant for GitHub Pages at https://eliyabsnss1-tech.github.io/family-pantry/ (same setup as the owner's My-Watchlist). Users install it to the home screen on iPhones and Samsungs. `SETUP.md` is the owner's step-by-step guide.
+Installable PWA (no build step, plain ES modules) for tracking kitchen items per "house". Meant for GitHub Pages at https://eliyabsnss1-tech.github.io/Family-pantry/ (same setup as the owner's My-Watchlist). Users install it to the home screen on iPhones and Samsungs. `SETUP.md` is the owner's step-by-step guide.
 
 ## Shipping a change (every change)
 
