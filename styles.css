@@ -478,3 +478,4 @@ svg { width: 24px; height: 24px; fill: currentColor; display: block; }
 .admin-user { align-items: flex-start; }
 .admin-note { margin-top: 0; text-align: center; }
 .block.small { font-size: .74em; margin-top: 2px; }
+#adminList { margin-top: 12px; }
