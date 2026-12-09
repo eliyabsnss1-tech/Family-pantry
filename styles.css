@@ -261,6 +261,21 @@ svg { width: 24px; height: 24px; fill: currentColor; display: block; }
 .android .sheet-spacer { min-width: 0; }
 .sheet-body { overflow-y: auto; padding: 8px 16px calc(24px + env(safe-area-inset-bottom)); overscroll-behavior: contain; }
 
+/* full pages (e.g. Add items): cover the whole screen, slide in like a real page */
+.page-wrap { align-items: stretch; }
+.page-wrap.open { background: rgba(0, 0, 0, .12); }
+.page-wrap .sheet { max-width: none; height: 100dvh; max-height: none; border-radius: 0; padding-top: env(safe-area-inset-top); }
+.ios .page-wrap .sheet { transform: translateX(100%); transition: transform .35s cubic-bezier(.2, .8, .2, 1); box-shadow: -8px 0 24px rgba(0, 0, 0, .12); }
+.android .page-wrap .sheet { transform: translateY(6%); opacity: 0; transition: transform .3s cubic-bezier(.05, .7, .1, 1), opacity .2s; }
+.page-wrap.open .sheet { transform: none; opacity: 1; }
+.page-wrap .sheet-head { padding: 8px 12px 10px; }
+.page-wrap .sheet-body { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+.ios .page-wrap .sheet-head { min-height: 44px; }
+.back-label { display: inline-flex; align-items: center; margin-left: -8px; white-space: nowrap; }
+.back-label svg { width: 28px; height: 28px; margin-right: -2px; }
+.ios .page-wrap .sheet-cancel { min-width: 90px; }
+.ios .page-wrap .sheet-spacer { min-width: 90px; }
+
 /* segmented control (iOS) / segmented buttons (Material) */
 .segmented { display: flex; margin: 4px 0 12px; }
 .seg { flex: 1; padding: 7px 8px; font-size: 14px; font-weight: 500; }
@@ -407,7 +422,7 @@ svg { width: 24px; height: 24px; fill: currentColor; display: block; }
 .android .dialog-actions button { padding: 10px 12px; color: var(--accent); font-weight: 500; font-size: 14px; border-radius: 20px; }
 
 /* ---------- message bar ---------- */
-#toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 92px); z-index: 70; width: calc(100% - 24px); max-width: 480px; display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 14px; min-height: 52px; font-size: 15px; line-height: 1.3; pointer-events: none; opacity: 0; transform: translate(-50%, 16px) scale(.98); transition: opacity .2s, transform .25s cubic-bezier(.2, .8, .2, 1); }
+#toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 92px); z-index: 1000; width: calc(100% - 24px); max-width: 480px; display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 14px; min-height: 52px; font-size: 15px; line-height: 1.3; pointer-events: none; opacity: 0; transform: translate(-50%, 16px) scale(.98); transition: opacity .2s, transform .25s cubic-bezier(.2, .8, .2, 1); }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 #toast.show.has-action { pointer-events: auto; }
 .toast-emoji { font-size: 24px; line-height: 1; flex: none; }

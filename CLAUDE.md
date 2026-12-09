@@ -17,6 +17,7 @@ Installable PWA (no build step, plain ES modules) for tracking kitchen items per
 - `firestore.rules`: the security model. A house has `ownerId`, `members[]`, `memberNames{}` and `inviteCode`. `invites/{code}` → `{houseId}`. Items are in `houses/{id}/items`. Joining writes `lastJoinCode`, which must equal the house's `inviteCode`.
 - Accounts are username + password, with no real email. `usernameToEmail()` in `store.js` maps a username to `<username>@users.family-pantry.app` for Firebase Email/Password auth. No mail is ever sent, so there is no password reset. Never change that domain: it would lock everyone out.
 - Pantry tab hides items at 0 (they show on To Buy). The Add sheet hides presets you already have in stock. Items only open for changes in Edit mode (`S.editing`).
+- Overlays stack with `onTop()` (each new screen gets a higher z-index). `openSheet({ page: true })` opens a full page that the phone's Back button closes.
 - Category and Unit use `openPicker()`, a searchable list. Custom categories are stored in `houses/{id}.categories`.
 - Platform look: `<html>` gets `.ios` (iPhone/iPad) or `.android` (everything else, Material You). All platform differences are in `styles.css` under those classes. Use `?platform=ios|android` to preview either look.
 - `presets.js`: categories, units and the common-items list.

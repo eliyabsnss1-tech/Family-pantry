@@ -2,7 +2,7 @@ import { createStore, cleanCode } from './store.js';
 import { PRESETS, CATEGORIES, UNITS } from './presets.js';
 
 // Bump this together with version.json on every change – installed apps compare the two and update themselves.
-const APP_VERSION = 6;
+const APP_VERSION = 7;
 
 /* ---------- helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -44,6 +44,7 @@ const ICON = {
   chevron: '<svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5z"/></svg>',
   check: '<svg viewBox="0 0 24 24"><path d="m9 16.2-4.2-4.2-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2Z"/></svg>',
   pencil: '<svg viewBox="0 0 24 24"><path d="M3 17.3V21h3.7L17.8 9.9l-3.7-3.7L3 17.3Zm2 1.7v-.9l9.1-9.1.9.9L5.9 19H5ZM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7L20.7 7Z"/></svg>',
+  chevronLeft: '<svg viewBox="0 0 24 24"><path d="M15.4 4.6 8 12l7.4 7.4 1.4-1.4-6-6 6-6z"/></svg>',
   back: '<svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2Z"/></svg>',
   trash: '<svg viewBox="0 0 24 24"><path d="M9 3h6l1 2h4v2H4V5h4l1-2ZM6 8h12l-1 13H7L6 8Zm3 2v9h2v-9H9Zm4 0v9h2v-9h-2Z"/></svg>',
 };
@@ -97,6 +98,7 @@ function dialog({ title, message = '', input = null, ok = 'OK', cancel = 'Cancel
   return new Promise((resolve) => {
     const wrap = document.createElement('div');
     wrap.className = 'dialog-wrap';
+    onTop(wrap);
     wrap.innerHTML = `<div class="dialog" role="alertdialog" aria-modal="true">
       <div class="dialog-body"><h3>${esc(title)}</h3>${message ? `<p>${esc(message)}</p>` : ''}
       ${input ? `<input class="field" id="dlgInput" value="${esc(input.value || '')}" placeholder="${esc(input.placeholder || '')}" autocomplete="off">` : ''}</div>
@@ -120,17 +122,27 @@ function dialog({ title, message = '', input = null, ok = 'OK', cancel = 'Cancel
   });
 }
 
-/* ---------- bottom sheets ---------- */
+/* ---------- layering: each screen that opens goes on top of the ones already open ---------- */
+let zTop = 50;
+const onTop = (el) => { el.style.zIndex = String(++zTop); };
+
+/* ---------- bottom sheets and full pages ---------- */
 let sheetOpen = false;
-function openSheet({ title, body, save = null, onSave = null, onMount = null }) {
+let pageInHistory = false; // a full page adds a history step, so the phone's Back button closes it
+addEventListener('popstate', () => { if (pageInHistory) { pageInHistory = false; closeSheet(false, true); } });
+function openSheet({ title, body, save = null, onSave = null, onMount = null, page = false, back = 'Back' }) {
   closeSheet(true);
   const wrap = document.createElement('div');
-  wrap.className = 'sheet-wrap';
+  wrap.className = page ? 'sheet-wrap page-wrap' : 'sheet-wrap';
   wrap.id = 'sheet';
+  onTop(wrap);
+  const closeBtn = page
+    ? `<span class="ios-only back-label">${ICON.chevronLeft}${esc(back)}</span><span class="android-only icon">${ICON.back}</span>`
+    : `<span class="ios-only">${save ? 'Cancel' : 'Done'}</span><span class="android-only icon">${ICON.close}</span>`;
   wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}">
-    <div class="grabber"></div>
+    ${page ? '' : '<div class="grabber"></div>'}
     <div class="sheet-head">
-      <button class="sheet-cancel" data-sheet="close" aria-label="Close"><span class="ios-only">${save ? 'Cancel' : 'Done'}</span><span class="android-only icon">${ICON.close}</span></button>
+      <button class="sheet-cancel" data-sheet="close" aria-label="${page ? 'Back' : 'Close'}">${closeBtn}</button>
       <h2>${esc(title)}</h2>
       ${save ? `<button class="sheet-save" data-sheet="save">${esc(save)}</button>` : '<span class="sheet-spacer"></span>'}
     </div>
@@ -147,7 +159,8 @@ function openSheet({ title, body, save = null, onSave = null, onMount = null }) 
       try { if ((await onSave(wrap)) !== false) closeSheet(); } finally { btn.disabled = false; }
     }
   });
-  dragToClose(wrap, () => closeSheet());
+  if (page) { history.pushState({ page: true }, ''); pageInHistory = true; }
+  else dragToClose(wrap, () => closeSheet());
   onMount?.(wrap);
   return wrap;
 }
@@ -158,6 +171,7 @@ function openPicker({ title, items, value, placeholder, newLabel, withEmoji, onC
   return new Promise((resolve) => {
     const wrap = document.createElement('div');
     wrap.className = 'sheet-wrap picker-wrap';
+    onTop(wrap);
     wrap.innerHTML = `<div class="sheet picker" role="dialog" aria-modal="true" aria-label="${esc(title)}">
       <div class="grabber"></div>
       <div class="sheet-head">
@@ -272,6 +286,7 @@ function openQty({ title, name, emoji, unit, amount, step, okLabel = 'Add', edit
     const choices = [...new Set([em, ...ITEM_EMOJIS])].slice(0, 24);
     const wrap = document.createElement('div');
     wrap.className = 'sheet-wrap picker-wrap qty-wrap';
+    onTop(wrap);
     wrap.innerHTML = `<div class="sheet qty-sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}">
       <div class="grabber"></div>
       <div class="sheet-head">
@@ -322,11 +337,13 @@ function openQty({ title, name, emoji, unit, amount, step, okLabel = 'Add', edit
   });
 }
 
-function closeSheet(instant) {
+function closeSheet(instant, fromBackButton = false) {
   const w = $('#sheet');
   if (!w) return;
   w.id = '';
   sheetOpen = false;
+  // Closed with the on-screen button: remove the page's history step too.
+  if (w.classList.contains('page-wrap') && pageInHistory && !fromBackButton) { pageInHistory = false; history.back(); }
   if (instant) return w.remove();
   w.classList.remove('open');
   setTimeout(() => { w.remove(); applyUpdate(); }, 280);
@@ -449,7 +466,7 @@ function renderTab() {
   const c = $('#content');
   if (!c) return;
   if (S.tab === 'pantry') {
-    c.innerHTML = `${demoBanner()}<div class="search"><span class="icon">${ICON.search}</span><input id="search" type="search" placeholder="Search" value="${esc(S.search)}" autocomplete="off"></div><div id="list"></div>`;
+    c.innerHTML = `${demoBanner()}<div class="search"><span class="icon">${ICON.search}</span><input id="search" type="search" placeholder="Search items or categories" value="${esc(S.search)}" autocomplete="off"></div><div id="list"></div>`;
   } else if (S.tab === 'shop') {
     c.innerHTML = '<div id="list"></div>';
   } else {
@@ -511,7 +528,7 @@ function renderList() {
     const q = norm(S.search);
     const inStock = S.items.filter((i) => (+i.amount || 0) > 0);
     const outCount = S.items.length - inStock.length;
-    const items = q ? inStock.filter((i) => norm(i.name).includes(q)) : inStock;
+    const items = q ? inStock.filter((i) => norm(i.name).includes(q) || norm(catOf(i.category).name).includes(q)) : inStock;
     const outNote = outCount ? `<button class="out-note" data-tab="shop">${outCount} ${outCount === 1 ? 'thing is' : 'things are'} out · tap to see To Buy</button>` : '';
     const outMatch = q && S.items.find((i) => !(+i.amount > 0) && norm(i.name).includes(q));
     if (!S.items.length) {
@@ -656,7 +673,7 @@ function openAdd(prefill = '') {
     <div data-pane="custom" hidden>${itemForm({ name: prefill, emoji: '📦', category: 'other', unit: 'pcs', amount: 1, step: 1, low: 0 })}
       <button class="btn filled wide" data-act="addcustom">Add to pantry</button></div>`;
   openSheet({
-    title: 'Add items', body,
+    title: 'Add items', body, page: true, back: 'Pantry',
     onMount(root) {
       wireForm(root);
       const drawGrid = () => {
