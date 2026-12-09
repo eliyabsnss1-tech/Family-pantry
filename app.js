@@ -3,7 +3,7 @@ import { PRESETS, CATEGORIES, UNITS } from './presets.js';
 import { t, getLang, setLang, LANGS, itemName, itemKey } from './i18n.js';
 
 // Bump this together with version.json on every change – installed apps compare the two and update themselves.
-const APP_VERSION = 16;
+const APP_VERSION = 17;
 
 /* ---------- helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -108,7 +108,7 @@ function dialog({ title, message = '', input = null, ok = t('OK'), cancel = t('C
     wrap.innerHTML = `<div class="dialog" role="alertdialog" aria-modal="true">
       <div class="dialog-body"><h3>${esc(title)}</h3>${message ? `<p>${esc(message)}</p>` : ''}
       ${input ? `<input class="field" id="dlgInput" value="${esc(input.value || '')}" placeholder="${esc(input.placeholder || '')}" autocomplete="off">` : ''}</div>
-      <div class="dialog-actions">${cancel ? `<button data-r="0">${esc(cancel)}</button>` : ''}<button data-r="1" class="${danger ? 'danger' : 'primary'}">${esc(ok)}</button></div></div>`;
+      <div class="dialog-actions">${cancel ? `<button data-r="0">${esc(cancel)}</button>` : ''}<button data-r="1" class="${danger ? 'danger' : 'primary'}"${input ? ' data-needs="#dlgInput"' : ''}>${esc(ok)}</button></div></div>`;
     hideToast();
     document.body.append(wrap);
     requestAnimationFrame(() => wrap.classList.add('open'));
@@ -209,7 +209,7 @@ function openPicker({ title, items, value, placeholder, newLabel, withEmoji, onC
         html += `<div class="new-form group">
           <div class="new-form-row"><input class="new-emoji" maxlength="4" value="${esc(newEmoji)}" aria-label="Emoji"><input class="new-name" placeholder="${t('Name')}" value="${esc(raw)}" autocomplete="off" enterkeyhint="done"></div>
           <div class="emoji-choices">${CAT_EMOJIS.map((e) => `<button class="emoji-choice ${e === newEmoji ? 'on' : ''}" data-emoji="${e}">${e}</button>`).join('')}</div>
-          <div class="new-form-actions"><button class="btn text" data-p="nocreate">${t('Cancel')}</button><button class="btn filled" data-p="create">${t('Add')}</button></div></div>`;
+          <div class="new-form-actions"><button class="btn text" data-p="nocreate">${t('Cancel')}</button><button class="btn" data-p="create" data-needs=".new-name">${t('Add')}</button></div></div>`;
       } else if (onCreate && !(q && exact)) {
         html += `<div class="group"><button class="pick-new" data-p="new"><span class="pick-plus">${ICON.plus}</span>${q ? esc(t('Add “{x}”', { x: raw })) : esc(newLabel)}</button></div>`;
       }
@@ -390,11 +390,11 @@ function renderAuth() {
       <div class="group">
         ${up ? `<label class="row-input"><span>${t('Name')}</span><input name="name" autocomplete="name" placeholder="${t('What your family calls you')}" required></label>` : ''}
         <label class="row-input"><span>${t('Username')}</span><input name="username" dir="ltr" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${up ? t('e.g. eliya') : t('Username')}" maxlength="20" required></label>
-        <label class="row-input pw-row"><span>${t('Password')}</span><input name="password" type="password" dir="ltr" autocomplete="${up ? 'new-password' : 'current-password'}" placeholder="${up ? t('At least 6 characters') : t('Password')}" required><button type="button" class="eye-btn" data-act="togglepw" aria-label="${t('Show password')}" aria-pressed="false">${ICON.eye}</button></label>
+        <label class="row-input pw-row"><span>${t('Password')}</span><input name="password" type="password" dir="ltr" autocomplete="${up ? 'new-password' : 'current-password'}" placeholder="${up ? t('At least 6 characters') : t('Password')}"${up ? ' data-min="6"' : ''} required><button type="button" class="eye-btn" data-act="togglepw" aria-label="${t('Show password')}" aria-pressed="false">${ICON.eye}</button></label>
       </div>
       ${up ? `<p class="hint auth-hint">${t('Your username is how you sign in. English letters and numbers, no spaces. Remember your password: it can’t be reset.')}</p>` : ''}
       <p class="form-error" id="authErr" role="alert"></p>
-      <button class="btn filled wide" type="submit">${up ? t('Create account') : t('Sign in')}</button>
+      <button class="btn wide" type="submit" data-needs="[name=name],[name=username],[name=password]">${up ? t('Create account') : t('Sign in')}</button>
       ${up ? '' : `<button class="btn text wide" type="button" data-act="forgot">${t('Forgot password?')}</button>`}
     </form>
     <div class="auth-switch">${up ? t('Already have an account?') : t('New here?')} <button class="link" data-act="authmode">${up ? t('Sign in') : t('Create an account')}</button></div>
@@ -421,15 +421,15 @@ function renderWelcome() {
     <section class="card-block">
       <h3>${t('Join a house')}</h3>
       <p class="muted">${t('Ask whoever made the house for its 6-letter code.')}</p>
-      <input class="field code-field" id="joinCode" dir="ltr" placeholder="ABC123" maxlength="8" autocapitalize="characters" autocomplete="off" value="${esc(pending)}">
-      <button class="btn filled wide" data-act="join">${t('Join house')}</button>
+      <input class="field code-field" id="joinCode" data-min="6" dir="ltr" placeholder="ABC123" maxlength="8" autocapitalize="characters" autocomplete="off" value="${esc(pending)}">
+      <button class="btn wide" data-act="join" data-needs="#joinCode">${t('Join house')}</button>
     </section>
     <div class="or"><span>${t('or')}</span></div>
     <section class="card-block">
       <h3>${t('Make a new house')}</h3>
       <p class="muted">${t('You’ll get a code to share with your family.')}</p>
       <input class="field" id="newHouse" placeholder="${t('House name')}" value="${esc(t('{name}’s House', { name: S.user.name }))}" autocomplete="off">
-      <button class="btn wide ready" data-act="create">${t('Create house')}</button>
+      <button class="btn wide" data-act="create" data-needs="#newHouse">${t('Create house')}</button>
     </section>
     <button class="btn text wide" data-act="signout">${t('Sign out')}</button>
   </div>`;
@@ -679,7 +679,7 @@ function openAdd(prefill = '') {
       <div id="presetGrid"></div>
     </div>
     <div data-pane="custom" hidden>${itemForm({ name: prefill, emoji: '📦', category: 'other', unit: 'pcs', amount: 1, step: 1, low: 0 })}
-      <button class="btn filled wide" data-act="addcustom">${t('Add to pantry')}</button></div>`;
+      <button class="btn wide" data-act="addcustom" data-needs="[name=name]">${t('Add to pantry')}</button></div>`;
   openSheet({
     title: t('Add items'), body, page: true, back: t('Pantry'),
     onMount(root) {
@@ -817,9 +817,9 @@ const acts = {
   switch: () => openHouses(),
   newhouse: () => openSheet({
     title: t('Another house'),
-    body: `<section class="card-block"><h3>${t('Join a house')}</h3><input class="field code-field" id="joinCode2" dir="ltr" placeholder="ABC123" maxlength="8" autocapitalize="characters" autocomplete="off"><button class="btn filled wide" data-act="join2">${t('Join house')}</button></section>
+    body: `<section class="card-block"><h3>${t('Join a house')}</h3><input class="field code-field" id="joinCode2" data-min="6" dir="ltr" placeholder="ABC123" maxlength="8" autocapitalize="characters" autocomplete="off"><button class="btn wide" data-act="join2" data-needs="#joinCode2">${t('Join house')}</button></section>
       <div class="or"><span>${t('or')}</span></div>
-      <section class="card-block"><h3>${t('Make a new house')}</h3><input class="field" id="newHouse2" placeholder="${t('House name')}" autocomplete="off"><button class="btn wide not-ready" data-act="create2">${t('Create house')}</button></section>`,
+      <section class="card-block"><h3>${t('Make a new house')}</h3><input class="field" id="newHouse2" placeholder="${t('House name')}" autocomplete="off"><button class="btn wide" data-act="create2" data-needs="#newHouse2">${t('Create house')}</button></section>`,
   }),
   join2: () => joinWithCode($('#joinCode2').value),
   create2: () => createHouse($('#newHouse2').value.trim()),
@@ -938,12 +938,20 @@ document.addEventListener('click', async (e) => {
     store.removeMember(S.houseId, k.dataset.kick).catch((err) => toast(err.message));
   }
 });
+/* Buttons with data-needs="sel,sel" are grey until those fields are filled (data-min = shortest length), then strong blue. */
+function refreshReady() {
+  document.querySelectorAll('[data-needs]').forEach((b) => {
+    const scope = b.closest('form, section, .new-form, [data-pane], .dialog') || document;
+    const ok = b.dataset.needs.split(',').every((sel) => { const i = scope.querySelector(sel); return !i || i.value.trim().length >= (+i.dataset.min || 1); });
+    b.classList.toggle('ready', ok); b.classList.toggle('not-ready', !ok);
+  });
+}
+let readyQueued = false;
+new MutationObserver(() => { if (!readyQueued) { readyQueued = true; queueMicrotask(() => { readyQueued = false; refreshReady(); }); } })
+  .observe(document.body, { childList: true, subtree: true });
 document.addEventListener('input', (e) => {
   if (e.target.id === 'search') { S.search = e.target.value; renderList(); }
-  if (e.target.id === 'newHouse' || e.target.id === 'newHouse2') {
-    const ready = !!e.target.value.trim(), btn = e.target.nextElementSibling;
-    btn?.classList.toggle('ready', ready); btn?.classList.toggle('not-ready', !ready);
-  }
+  if (e.target.matches('input')) refreshReady();
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && sheetOpen) closeSheet();
